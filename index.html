@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<title>サンタさんの プレゼントくばり</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
+<style>
+:root{
+  --panel:rgba(14,24,52,.86); --line:#5b6fa8; --text:#f4f7ff; --muted:#b9c3e0;
+  --font:'BIZ UDPGothic','Hiragino Kaku Gothic ProN','Hiragino Sans','Meiryo',sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#0b1236;color:var(--text);font-family:var(--font);
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+rt{font-size:.5em;font-weight:400}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:14px}
+
+#hud{position:fixed;inset:0;z-index:2;pointer-events:none}
+#hud > *{pointer-events:auto}
+#info{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));padding:8px 14px 10px;min-width:170px;pointer-events:none}
+#infoLv{font-size:15px;color:var(--muted)}
+#infoProg{font-size:22px;font-weight:700;margin-top:3px;line-height:1.5}
+.chip{display:inline-block;width:22px;height:22px;border-radius:5px;vertical-align:-4px;border:2px solid #fff;margin-right:4px}
+#status{position:absolute;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:10px 22px;font-size:24px;font-weight:700;pointer-events:none;
+  max-width:min(620px,54vw);text-align:center;line-height:1.5}
+#topRight{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));display:flex;gap:10px}
+.roundBtn{width:60px;height:60px;border-radius:30px;border:2px solid var(--line);background:var(--panel);font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0}
+#ver{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(2px + env(safe-area-inset-bottom,0px));font-size:11px;color:rgba(255,255,255,.55);z-index:9;pointer-events:none}
+
+/* かぜ（ふきながし） */
+#windBox{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(84px + env(safe-area-inset-top,0px));width:150px;height:96px;padding:6px 8px;pointer-events:none}
+#windBox .wl{font-size:16px;color:var(--muted);text-align:center}
+#sockWrap{position:relative;height:60px}
+#sockPole{position:absolute;left:50%;top:4px;width:5px;height:56px;margin-left:-2px;background:#ddd;border-radius:2px}
+#sock{position:absolute;left:50%;top:6px;height:26px;width:60px;transform-origin:0 50%;
+  background:repeating-linear-gradient(90deg,#e8473c 0 12px,#fff 12px 24px);clip-path:polygon(0 0,100% 25%,100% 75%,0 100%);transition:transform .25s}
+
+/* そうさボタン */
+.ctl{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom,0px));width:120px;height:120px;border-radius:60px;border:4px solid #fff;background:rgba(40,70,140,.85);
+  font-size:54px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 rgba(0,0,0,.4);padding:0;color:#fff}
+#btnL{left:calc(26px + env(safe-area-inset-left,0px))}
+#btnR{right:calc(26px + env(safe-area-inset-right,0px))}
+.ctl.on{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.4);background:rgba(70,110,200,.95)}
+#btnAct{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom,0px));min-width:250px;height:104px;border-radius:52px;border:4px solid #fff;
+  background:#8b97b5;color:#fff;font-size:36px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 30px;box-shadow:0 6px 0 rgba(0,0,0,.4);white-space:nowrap}
+#btnAct .ic{font-size:42px}
+#btnAct.ready{background:#d6372c}
+.glow{border-color:#ffe066!important;animation:glow 1s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 6px 0 rgba(0,0,0,.35),0 0 0 0 rgba(255,214,80,0)}50%{box-shadow:0 6px 0 rgba(0,0,0,.35),0 0 32px 12px rgba(255,214,80,.95)}}
+
+/* てがみ（ちょいムズの つみこみ） */
+#letter{position:absolute;left:50%;top:calc(88px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(700px,92vw);background:#fffaf0;color:#3a2a1a;border-radius:16px;
+  padding:14px 22px 16px;box-shadow:0 8px 24px rgba(0,0,0,.45);border:3px solid #d9b87a}
+#letter .lh{font-size:18px;color:#9a6b2e;display:flex;justify-content:space-between}
+#letter .lb{font-size:27px;font-weight:700;line-height:1.7;margin:4px 0 10px}
+#letter .lb .chip{width:28px;height:28px;vertical-align:-5px}
+#choices{display:flex;gap:12px;justify-content:center}
+.ch{width:128px;height:120px;border-radius:18px;border:4px solid #c9a868;background:#fff;color:#3a2a1a;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;font-weight:700;padding:0}
+.ch .em{font-size:54px;line-height:1.1}
+.ch.bad{background:#ffd9d4;border-color:#e0533f;animation:shake .4s}
+.ch.glow{border-color:#f2b400!important}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+#toast{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);z-index:4;padding:14px 26px;font-size:28px;font-weight:700;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;max-width:86vw;line-height:1.5}
+#toast.show{opacity:1}
+#toast.bad{border-color:#ffb3a8;color:#ffe3de}
+#toast.good{border-color:#8fe0ad;color:#dcffe5}
+#fade{position:fixed;inset:0;background:#000;z-index:3;pointer-events:none;opacity:0}
+
+/* 画面（タイトル・説明・結果） */
+.screen{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+#title{background:linear-gradient(180deg,rgba(0,0,0,0),rgba(5,10,30,.55))}
+.tCard{width:min(900px,100%);text-align:center}
+.tMain{font-size:clamp(30px,4.6vw,54px);white-space:nowrap;font-weight:700;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.8);line-height:1.3}
+.tSub{font-size:21px;margin:8px 0 20px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.9);line-height:1.7}
+.lvBtns{display:flex;flex-direction:column;gap:12px}
+.lvBtn{display:flex;align-items:center;gap:16px;text-align:left;padding:12px 20px;min-height:88px;border-radius:18px;border:3px solid var(--line);background:var(--panel)}
+.lvBtn .big{font-size:46px;line-height:1;width:60px;text-align:center}
+.lvBtn .nm{font-size:28px;font-weight:700;min-width:190px;line-height:1.3}
+.lvBtn .nm small{display:block;font-size:15px;color:var(--muted);font-weight:400}
+.lvBtn .ds{font-size:17px;line-height:1.55;flex:1;color:#e3e9f8}
+.lvBtn:active{transform:scale(.98)}
+.lv1 .nm b{color:#ffb070}.lv2 .nm b{color:#8fe0ad}.lv3 .nm b{color:#8fc7ff}
+
+#help,#result{background:rgba(4,8,24,.62)}
+.sheet{width:min(880px,100%);max-height:100%;overflow:auto;background:#fbfbf8;color:#1c2a33;border-radius:22px;padding:20px 26px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.sheet h2{margin:0 0 4px;font-size:30px}
+.sheet .lead{font-size:19px;line-height:1.7;margin:2px 0 10px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 12px}
+.step{background:#eef3f6;border-radius:14px;padding:10px 8px;text-align:center;font-size:16px;line-height:1.5}
+.step .no{display:inline-block;width:28px;height:28px;border-radius:14px;background:#1c2a33;color:#fff;font-weight:700;line-height:28px}
+.step .ic{font-size:38px;display:block;margin:4px 0;line-height:1.25}
+.step b{font-size:19px}
+.mini{display:inline-flex;align-items:center;justify-content:center;border-radius:12px;border:2px solid #fff;color:#fff;font-weight:700;font-size:16px;padding:2px 8px;background:#d6372c;line-height:1.4}
+.mini.arw{background:#2d4f9e;border-radius:20px;width:34px;height:34px;padding:0;font-size:18px}
+.hBox{background:#fff6dc;border:2px solid #f1d58a;border-radius:14px;padding:10px 14px;margin:8px 0;font-size:17px;line-height:1.7}
+.hBox h3{margin:0 0 2px;font-size:19px}
+.hFoot{display:flex;justify-content:center;gap:14px;margin-top:12px;flex-wrap:wrap}
+.bigBtn{min-width:220px;height:72px;border-radius:36px;border:none;background:#2f9e5b;color:#fff;font-size:28px;font-weight:700;box-shadow:0 4px 0 #1d6e3c}
+.bigBtn.sub{background:#5c6f7c;box-shadow:0 4px 0 #3b4a55;min-width:200px;font-size:24px}
+.bigBtn.next{background:#3f8fe0;box-shadow:0 4px 0 #285f99}
+.bigBtn:active{transform:translateY(3px)}
+.resTitle{font-size:32px;font-weight:700;text-align:center}
+.resStars{font-size:66px;text-align:center;color:#f2b400;letter-spacing:6px;margin:4px 0}
+.resMsg{font-size:23px;text-align:center;margin:4px 0 12px;line-height:1.6}
+.resTable{width:100%;border-collapse:collapse;font-size:20px}
+.resTable td{padding:8px 10px;border-bottom:1px solid #d9dfe2}
+.resTable td:last-child{text-align:right;font-weight:700}
+@media (max-height:700px){
+  .ctl{width:100px;height:100px;font-size:44px}
+  #btnAct{height:90px;font-size:30px;min-width:220px}
+  .ch{width:110px;height:104px}.ch .em{font-size:46px}
+  #letter .lb{font-size:24px}
+}
+</style>
+</head>
+<body>
+<!-- build: 2026-12-07b -->
+<div id="stage"></div>
+<div id="fade"></div>
+
+<div id="hud" hidden>
+  <div id="info" class="panel"><div id="infoLv"></div><div id="infoProg"></div></div>
+  <div id="status" class="panel"></div>
+  <div id="topRight">
+    <button id="btnBgm" class="roundBtn" aria-label="おんがく">🎵</button>
+    <button id="btnHelp" class="roundBtn" aria-label="あそびかた">？</button>
+  </div>
+  <div id="windBox" class="panel" hidden><div class="wl">かぜ</div><div id="sockWrap"><div id="sockPole"></div><div id="sock"></div></div></div>
+  <button id="btnL" class="ctl" aria-label="ひだり" hidden>◀</button>
+  <button id="btnR" class="ctl" aria-label="みぎ" hidden>▶</button>
+  <button id="btnAct" hidden></button>
+  <div id="letter" hidden>
+    <div class="lh"><span>✉️ サンタさんへ</span><span id="letterNo"></span></div>
+    <div class="lb" id="letterBody"></div>
+    <div id="choices"></div>
+  </div>
+</div>
+<div id="toast" class="panel"></div>
+<div id="ver"></div>
+
+<div id="title" class="screen">
+  <div class="tCard">
+    <div class="tMain">🎅 サンタさんの プレゼントくばり</div>
+    <div class="tSub">トナカイの ソリで、よるの まちに プレゼントを とどけよう。<br>レベルを えらんでね。</div>
+    <div class="lvBtns">
+      <button class="lvBtn lv1" data-lv="1"><span class="big">🛷</span><span class="nm"><small>レベル 1</small><b>かんたん</b></span><span class="ds">ソリは じどうで おうちの うえへ。ひかる ボタンを おして、えんとつから プレゼントを とどけよう。</span></button>
+      <button class="lvBtn lv2" data-lv="2"><span class="big">🎁</span><span class="nm"><small>レベル 2</small><b>ふつう</b></span><span class="ds">こうじょうで プレゼントを つんでから しゅっぱつ。ソリを うごかして、やねの わっかに おりよう。</span></button>
+      <button class="lvBtn lv3" data-lv="3"><span class="big">✉️</span><span class="nm"><small>レベル 3</small><b>ちょいムズ</b></span><span class="ds">こどもの おてがみを よんで、ほしい ものを つもう。かぜに ながされないように きをつけて！</span></button>
+    </div>
+  </div>
+</div>
+
+<div id="help" class="screen" hidden><div class="sheet" id="helpSheet"></div></div>
+<div id="result" class="screen" hidden><div class="sheet" id="resultSheet"></div></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+/* ===================== 調整値 ===================== */
+const CFG = {
+  version: 'v2026-12-07b',
+  levels: {
+    // houses＝とどける いえの かず、xs＝いえの よこの いち（m）、wind＝かぜの つよさ（m/秒）の はんい、snow＝ゆきの つぶの かず
+    // fast＝ふつうの はやさ、slow＝いえの ちかくの はやさ（m/秒）、tol＝わっかと ソリの ずれが これより ちいさいと おりられる（m）
+    1: { name: 'かんたん',   houses: 4, xs: [-3, 3, -2, 3],      auto: true,  wind: [0, 0],     snow: 700,  fast: 10, slow: 3,   tol: 99,  load: null,     arrowHint: false },
+    2: { name: 'ふつう',     houses: 5, xs: [-5, 4, -3, 5, -1],  auto: false, wind: [0, 0],     snow: 1400, fast: 10, slow: 3.2, tol: 1.6, load: 'belt',   arrowHint: true },
+    3: { name: 'ちょいムズ', houses: 5, xs: [-6, 5, -4, 6, -2],  auto: false, wind: [1.3, 2.2], snow: 2000, fast: 11, slow: 4.2, tol: 1.3, load: 'letter', arrowHint: false },
+  },
+  firstZ: -70, spacing: 62,      // さいしょの いえの z と、いえと いえの あいだ（m）
+  startZ: 20,                    // ソリの スタート z
+  flyY: 15,                      // とぶ たかさ
+  steer: 5.2,                    // ◀▶で よこに うごく はやさ（m/秒）
+  xMax: 13,
+  slowZone: 26,                  // いえの てまえ この きょりから ゆっくりに なる
+  landWin: [-3, 10],             // dz（ソリz − いえz）が この あいだなら おりられる
+  passDz: -5,                    // dz が これより ちいさく なったら「とおりすぎ」
+  autoHover: 4,                  // かんたんで とまる ばしょ（dz）
+  walk: 2.2,                     // やねの うえを あるく はやさ
+  windOnSanta: 0.25,             // やねの うえで かぜに おされる わりあい
+  house: { W: 8, D: 6, H: 4.4, R: 2.6 },
+  landOff: 1.6, chimOff: 2.8,    // いえの まんなかから ソリ／えんとつ までの よこの きょり
+  chimStop: 1.2,                 // サンタさんが とまる ばしょ（えんとつの まんなかから。えんとつに めりこまない）
+  stars: [0, 2],                 // まちがい 0回で ★3、2回まで ★2
+  belt: { speed: 1.4, every: 1.5 },     // ベルトの はやさ（m/秒）と、プレゼントが でてくる かんかく（秒）
+  snowWind: 2.0, snowFall: 2.2,  // ゆきが かぜで よこに ながれる わりあい、おちる はやさ
+  bgm: { tempo: 150, vol: 0.32 },
+  cam: { back: 11, up: 5, look: 10 },
+};
+const ROOFS = [
+  { key: 'red',    name: 'あかい',     color: '#d9413b' },
+  { key: 'blue',   name: 'あおい',     color: '#3b6fd9' },
+  { key: 'green',  name: 'みどりの',   color: '#2f9e5b' },
+  { key: 'yellow', name: 'きいろい',   color: '#e8b923' },
+  { key: 'purple', name: 'むらさきの', color: '#8a4fc9' },
+];
+const WISHES = [
+  { key: 'bear',  em: '🧸', name: 'くまの ぬいぐるみ', short: 'くま' },
+  { key: 'ball',  em: '⚽', name: 'サッカーボール',     short: 'ボール' },
+  { key: 'book',  em: '📚', name: 'えほん',             short: 'えほん' },
+  { key: 'car',   em: '🚗', name: 'くるまの おもちゃ',  short: 'くるま' },
+  { key: 'robot', em: '🤖', name: 'ロボット',           short: 'ロボット' },
+  { key: 'piano', em: '🎹', name: 'ピアノ',             short: 'ピアノ' },
+];
+const KIDS = ['ゆうくん', 'はなちゃん', 'そうたくん', 'みおちゃん', 'けんくん', 'りこちゃん'];
+const GIFT_COLORS = ['#e8473c', '#3f8fe0', '#2f9e5b', '#f2b400', '#9b59d0', '#ff7fb0'];
+
+/* ===================== iPad 対策 ===================== */
+document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
+let lastTouchEnd = 0;
+document.addEventListener('touchend', e => {
+  const now = Date.now();
+  if (now - lastTouchEnd < 300) e.preventDefault();
+  lastTouchEnd = now;
+}, { passive: false });
+document.addEventListener('touchmove', e => {
+  if (e.target.closest && e.target.closest('.sheet')) return; // 説明画面だけは スクロールできる
+  e.preventDefault();
+}, { passive: false });
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+const $ = id => document.getElementById(id);
+$('ver').textContent = CFG.version;
+const V3 = THREE.Vector3;
+const lerp = (a, b, k) => a + (b - a) * k;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+const S = {
+  phase: 'title', level: 0, mode: 'title', paused: false, frames: 0, elapsed: 0, playT: 0,
+  inp: { l: false, r: false }, bgmOn: true,
+  houses: [], hi: 0, delivered: 0, mistakes: 0, timers: [],
+  sled: new V3(), v: 0, vx: 0, yaw: 0, wind: 0, windBase: 0,
+  act: { kind: null, ready: false }, fadeK: 0, fadeT: 0,
+  santaX: 0, walking: 0, loaded: 0, need: 0, letters: [], li: 0, wrongNow: false,
+};
+
+/* ===================== 音（Web Audio） ===================== */
+const SND = (() => {
+  let ac = null, master, noiseBuf, windGain, bgmGain, timer = null, nextT = 0, ni = 0;
+  function init() {
+    if (ac) { if (ac.state !== 'running') ac.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ac = new AC(); master = ac.createGain(); master.gain.value = .8; master.connect(ac.destination);
+    noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    // かぜの おと
+    const ns = ac.createBufferSource(); ns.buffer = noiseBuf; ns.loop = true;
+    const wf = ac.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 500; wf.Q.value = .7;
+    windGain = ac.createGain(); windGain.gain.value = 0; ns.connect(wf); wf.connect(windGain); windGain.connect(master); ns.start();
+    bgmGain = ac.createGain(); bgmGain.gain.value = CFG.bgm.vol; bgmGain.connect(master);
+    ac.resume();
+    timer = setInterval(sched, 50);
+  }
+  function tone(f, t0, dur, type = 'sine', vol = .12, f2, dest) {
+    if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), t = t0 < 50 ? ac.currentTime + t0 : t0;
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01);
+    g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g); g.connect(dest || master); o.start(t); o.stop(t + dur + .05);
+  }
+  function noise(dur, freq, vol, t0 = 0, dest, type = 'bandpass') {
+    if (!ac) return; const s = ac.createBufferSource(); s.buffer = noiseBuf;
+    const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = 1.2; const g = ac.createGain(), t = t0 < 50 ? ac.currentTime + t0 : t0;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    s.connect(f); f.connect(g); g.connect(dest || master); s.start(t, Math.random()); s.stop(t + dur + .05);
+  }
+  function bell(t, vol = .05, dest) { noise(.12, 7000, vol, t, dest, 'highpass'); tone(2400 + Math.random() * 600, t, .15, 'sine', vol * .5, null, dest); }
+  // ジングルベル（作曲者 J. ピアポント、1857年。著作権は きれている）
+  const N = { C: 523.25, D: 587.33, E: 659.25, F: 698.46, G: 783.99 };
+  const A = 'E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5';
+  const SONG = (A + ' E1 D1 D1 E1 D2 G2 ' + A + ' G1 G1 F1 D1 C4').split(' ').map(s => [N[s[0]], parseFloat(s.slice(1))]);
+  const BASS = ['C', 'C', 'C', 'C', 'F', 'C', 'D', 'G', 'C', 'C', 'C', 'C', 'F', 'C', 'G', 'C'];
+  const BF = { C: 130.81, D: 146.83, F: 174.61, G: 196.0 };
+  let beat = 0;
+  function sched() {
+    if (!ac || ac.state !== 'running') return;
+    const playing = S.bgmOn && !S.paused && S.phase === 'play';
+    const spb = 60 / CFG.bgm.tempo;
+    if (!playing) { nextT = 0; return; }
+    if (nextT < ac.currentTime) nextT = ac.currentTime + .05;
+    while (nextT < ac.currentTime + .25) {
+      const [f, b] = SONG[ni];
+      tone(f, nextT, b * spb * .9, 'triangle', .11, null, bgmGain);
+      tone(f * 2, nextT, b * spb * .5, 'sine', .025, null, bgmGain);
+      // ベースと すず（1はくごと）
+      const b0 = beat, b1 = beat + b;
+      for (let k = Math.ceil(b0 - 1e-6); k < b1 - 1e-6; k++) {
+        const tt = nextT + (k - b0) * spb, bar = Math.floor(k / 4) % 16, root = BF[BASS[bar]];
+        tone(k % 2 ? root * 1.5 : root, tt, spb * .8, 'sine', .12, null, bgmGain);
+        bell(tt, .035, bgmGain); bell(tt + spb / 2, .02, bgmGain);
+      }
+      beat = b1; nextT += b * spb; ni = (ni + 1) % SONG.length; if (ni === 0) beat = 0;
+    }
+  }
+  return {
+    init, get ready() { return !!ac; },
+    restart() { ni = 0; beat = 0; nextT = 0; },
+    bells() { for (let i = 0; i < 6; i++) bell(i * .08, .08); },
+    land() { tone(140, 0, .25, 'sine', .25, 70); noise(.2, 400, .2); },
+    step() { noise(.07, 900, .06); },
+    whoosh() { tone(900, 0, .8, 'sine', .1, 120); noise(.7, 1200, .12); },
+    pop() { tone(300, 0, .2, 'triangle', .14, 700); },
+    puff() { noise(.35, 600, .18); },
+    click() { tone(880, 0, .06, 'triangle', .07); },
+    pick() { tone(660, 0, .1, 'triangle', .12); tone(990, .08, .16, 'triangle', .12); },
+    sparkle() { [1319, 1568, 2093, 2637].forEach((f, i) => tone(f, i * .06, .3, 'sine', .07)); },
+    chime() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .1, .6, 'sine', .1)); },
+    bad() { tone(392, 0, .2, 'triangle', .12); tone(330, .18, .3, 'triangle', .12); },
+    fanfare() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * .13, i === 5 ? .8 : .28, 'triangle', .14)); },
+    wind(v) { if (!ac) return; windGain.gain.setTargetAtTime(Math.min(.12, v), ac.currentTime, .2); },
+  };
+})();
+
+/* ===================== Three.js 基本 ===================== */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+$('stage').appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 1500);
+const NIGHT = { top: new THREE.Color('#060b26'), bot: new THREE.Color('#2b3a78'), fog: new THREE.Color('#1f2a5c'), hemi: .9, moon: .9 };
+const MORN = { top: new THREE.Color('#5aa0f0'), bot: new THREE.Color('#ffd7a8'), fog: new THREE.Color('#e9d7c8'), hemi: 2.2, moon: 1.8 };
+scene.fog = new THREE.Fog(NIGHT.fog.clone(), 70, 300);
+const hemi = new THREE.HemisphereLight('#8fa2e8', '#3a3f66', NIGHT.hemi); scene.add(hemi);
+const moonL = new THREE.DirectionalLight('#cfd8ff', NIGHT.moon); moonL.position.set(-30, 60, 20); scene.add(moonL);
+
+function mat(color, o = {}) { return new THREE.MeshStandardMaterial({ color, roughness: o.r ?? 0.8, metalness: o.m ?? 0, ...(o.x || {}) }); }
+function mesh(geo, m) { return new THREE.Mesh(geo, m); }
+function box(w, h, d, m) { return mesh(new THREE.BoxGeometry(w, h, d), m); }
+function cyl(rt, rb, h, m, seg = 16) { return mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); }
+function sph(r, m, seg = 16) { return mesh(new THREE.SphereGeometry(r, seg, Math.max(8, seg * .75 | 0)), m); }
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); draw(g, w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function at(o, x, y, z) { o.position.set(x, y, z); return o; }
+const M = {
+  red: mat('#d3302a'), white: mat('#f6f6f2'), black: mat('#222'), skin: mat('#f3c9a8'), gold: mat('#e8b923', { m: .4, r: .4 }),
+  brown: mat('#8a5a34'), dbrown: mat('#4a2e1a'), sack: mat('#9a2f2f'), green: mat('#2f7d46'), dgreen: mat('#1e5a33'),
+  snow: mat('#f2f6ff', { r: 1 }), wall: mat('#e9dcc5'), wall2: mat('#cfd9e6'), wall3: mat('#e8c9b0'),
+  winDark: new THREE.MeshBasicMaterial({ color: '#2a3558' }), winLit: new THREE.MeshBasicMaterial({ color: '#ffd77a' }),
+  door: mat('#7a4a2a'), hole: new THREE.MeshBasicMaterial({ color: '#111' }),
+};
+const brickTex = canvasTex(64, 64, (g) => {
+  g.fillStyle = '#7a3b2a'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#a5523a';
+  for (let r = 0; r < 4; r++) for (let c = -1; c < 3; c++) g.fillRect(c * 32 + (r % 2) * 16 + 2, r * 16 + 2, 28, 12);
+});
+brickTex.wrapS = brickTex.wrapT = THREE.RepeatWrapping;
+M.brick = mat('#ffffff', { x: { map: brickTex } });
+
+/* ===================== そら・ほし・つき・ゆき ===================== */
+const skyG = new THREE.Group(); scene.add(skyG);
+const skyMat = new THREE.ShaderMaterial({
+  uniforms: { top: { value: NIGHT.top.clone() }, bot: { value: NIGHT.bot.clone() } },
+  vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: 'uniform vec3 top; uniform vec3 bot; varying vec3 vP; void main(){ float k = smoothstep(-0.05, 0.55, vP.y); gl_FragColor = vec4(mix(bot, top, k), 1.); }',
+  side: THREE.BackSide, depthWrite: false, fog: false,
+});
+skyG.add(mesh(new THREE.SphereGeometry(1000, 32, 16), skyMat));
+const dotTex = canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.4, 'rgba(255,255,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
+const starMat = new THREE.PointsMaterial({ size: 3.2, map: dotTex, transparent: true, depthWrite: false, fog: false, sizeAttenuation: true, color: '#fff8e0' });
+{
+  const r = rng(3), n = 500, p = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const th = r() * Math.PI * 2, y = .08 + r() * .92, rr = Math.sqrt(1 - y * y); p.set([Math.cos(th) * rr * 900, y * 900, Math.sin(th) * rr * 900], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  skyG.add(new THREE.Points(g, starMat));
+}
+const moonTex = canvasTex(256, 256, (g) => {
+  const gr = g.createRadialGradient(128, 128, 30, 128, 128, 128); gr.addColorStop(0, 'rgba(255,250,220,.9)'); gr.addColorStop(.35, 'rgba(255,245,200,.25)'); gr.addColorStop(1, 'rgba(255,245,200,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256); g.fillStyle = '#fff6cf'; g.beginPath(); g.arc(128, 128, 42, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(220,205,150,.5)'; [[112, 118, 9], [140, 140, 7], [130, 105, 5]].forEach(([x, y, rr]) => { g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.fill(); });
+});
+const moonMat = new THREE.SpriteMaterial({ map: moonTex, transparent: true, depthWrite: false, fog: false });
+const sunTex = canvasTex(256, 256, (g) => { const gr = g.createRadialGradient(128, 128, 20, 128, 128, 128); gr.addColorStop(0, 'rgba(255,240,200,1)'); gr.addColorStop(.25, 'rgba(255,210,140,.9)'); gr.addColorStop(1, 'rgba(255,180,120,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); });
+const sunMat = new THREE.SpriteMaterial({ map: sunTex, transparent: true, depthWrite: false, fog: false, opacity: 0 });
+const sunSp = new THREE.Sprite(sunMat); sunSp.scale.set(300, 300, 1); sunSp.position.set(120, -60, -900); skyG.add(sunSp);
+const moon = new THREE.Sprite(moonMat); moon.scale.set(260, 260, 1); moon.position.set(-260, 330, -760); skyG.add(moon);
+
+const SNOW_MAX = 2200;
+const snowPos = new Float32Array(SNOW_MAX * 3), snowSp = new Float32Array(SNOW_MAX);
+{ const r = rng(9); for (let i = 0; i < SNOW_MAX; i++) { snowPos.set([(r() - .5) * 44, (r() - .5) * 26, -35 + r() * 43], i * 3); snowSp[i] = .6 + r() * .8; } }
+const snowGeo = new THREE.BufferGeometry(); snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ size: .28, map: dotTex, transparent: true, depthWrite: false, color: '#ffffff' }));
+snow.frustumCulled = false; scene.add(snow);
+const wrapTo = (v, lo, sz) => ((v - lo) % sz + sz) % sz + lo;
+function stepSnow(dt) {
+  const n = snowGeo.drawRange.count === Infinity ? SNOW_MAX : snowGeo.drawRange.count, c = camera.position;
+  const wx = S.wind * CFG.snowWind;
+  for (let i = 0; i < n; i++) {
+    const k = i * 3, sp = snowSp[i];
+    snowPos[k] += (wx * sp + Math.sin(S.elapsed * 1.3 + i) * .4) * dt;
+    snowPos[k + 1] -= CFG.snowFall * sp * dt;
+    snowPos[k] = c.x + wrapTo(snowPos[k] - c.x, -22, 44);
+    snowPos[k + 1] = c.y + wrapTo(snowPos[k + 1] - c.y, -13, 26);
+    snowPos[k + 2] = c.z + wrapTo(snowPos[k + 2] - c.z, -35, 43);
+  }
+  snowGeo.attributes.position.needsUpdate = true;
+}
+
+/* ===================== キャラクター ===================== */
+function makeSanta() {
+  const g = new THREE.Group();
+  const legs = [];
+  for (const s of [-1, 1]) {
+    const p = at(new THREE.Group(), s * .14, .5, 0);
+    p.add(at(cyl(.1, .1, .3, M.red), 0, -.15, 0)); p.add(at(box(.22, .2, .32, M.black), 0, -.4, .05));
+    g.add(p); legs.push(p);
+  }
+  const body = at(cyl(.3, .4, .7, M.red, 20), 0, .85, 0); g.add(body);
+  g.add(at(cyl(.41, .41, .08, M.white, 20), 0, .52, 0));
+  g.add(at(cyl(.37, .37, .1, M.black, 20), 0, .8, 0));
+  g.add(at(box(.16, .14, .06, M.gold), 0, .8, .36));
+  g.add(at(box(.08, .55, .05, M.white), 0, .9, .31));
+  const arms = [];
+  for (const s of [-1, 1]) {
+    const p = at(new THREE.Group(), s * .36, 1.12, 0);
+    const a = at(cyl(.08, .09, .45, M.red), 0, -.2, 0); p.add(a);
+    p.add(at(sph(.09, M.white), 0, -.45, 0)); p.rotation.z = s * .25;
+    g.add(p); arms.push(p);
+  }
+  const head = at(new THREE.Group(), 0, 1.38, 0); g.add(head);
+  head.add(sph(.2, M.skin));
+  const beard = at(sph(.21, M.white), 0, -.1, .08); beard.scale.set(1, 1.1, .8); head.add(beard);
+  head.add(at(box(.24, .06, .06, M.white), 0, -.01, .19));
+  head.add(at(sph(.05, mat('#f29a8a')), 0, .03, .2));
+  for (const s of [-1, 1]) head.add(at(sph(.03, M.black, 8), s * .08, .08, .17));
+  head.add(at(cyl(.22, .22, .07, M.white, 20), 0, .13, 0));
+  const hat = at(mesh(new THREE.ConeGeometry(.2, .42, 16), M.red), .04, .36, -.03); hat.rotation.z = -.35; head.add(hat);
+  head.add(at(sph(.07, M.white), .17, .52, -.04));
+  g.userData = { legs, arms, head };
+  return g;
+}
+function animSanta(s, walk, t) {
+  const u = s.userData, a = walk ? Math.sin(t * 10) * .6 : 0;
+  u.legs[0].rotation.x = a; u.legs[1].rotation.x = -a;
+  u.arms[0].rotation.x = -a * .7; u.arms[1].rotation.x = a * .7;
+}
+function armsUp(s, k) { const a = s.userData.arms; a[0].rotation.z = -(.25 + k * 2.6); a[1].rotation.z = .25 + k * 2.6; a[0].rotation.x = a[1].rotation.x = 0; }
+function makeDeer() {
+  const g = new THREE.Group(), fur = mat('#8b5a33'), light = mat('#d9b48a'), dark = mat('#3a2616');
+  const body = mesh(new THREE.CapsuleGeometry(.3, .8, 6, 12), fur); body.rotation.x = Math.PI / 2; at(body, 0, 1.05, 0); g.add(body);
+  g.add(at(sph(.22, light), 0, .95, .15));
+  const neck = at(cyl(.11, .15, .55, fur), 0, 1.35, -.55); neck.rotation.x = -.5; g.add(neck);
+  const head = at(new THREE.Group(), 0, 1.62, -.75); g.add(head);
+  const hd = box(.24, .24, .42, fur); head.add(hd);
+  head.add(at(box(.2, .17, .16, light), 0, -.04, -.24));
+  head.add(at(sph(.055, dark, 8), 0, .0, -.33));
+  for (const s of [-1, 1]) {
+    head.add(at(sph(.03, M.black, 8), s * .1, .06, -.12));
+    const ear = at(mesh(new THREE.ConeGeometry(.05, .16, 8), fur), s * .14, .12, .06); ear.rotation.z = -s * 1.1; head.add(ear);
+    const ant = at(new THREE.Group(), s * .07, .12, .05); head.add(ant);
+    const m1 = at(cyl(.02, .025, .38, dark, 6), 0, .19, 0); ant.add(m1); ant.rotation.z = -s * .4;
+    const b1 = at(cyl(.015, .02, .18, dark, 6), s * .07, .22, -.02); b1.rotation.z = -s * .9; ant.add(b1);
+    const b2 = at(cyl(.015, .02, .16, dark, 6), -s * .04, .3, 0); b2.rotation.z = s * .6; ant.add(b2);
+  }
+  const legs = [];
+  for (const [x, z] of [[-.17, -.4], [.17, -.4], [-.17, .4], [.17, .4]]) {
+    const p = at(new THREE.Group(), x, .9, z); p.add(at(cyl(.05, .06, .78, fur, 8), 0, -.39, 0)); p.add(at(cyl(.065, .065, .1, dark, 8), 0, -.8, 0));
+    g.add(p); legs.push(p);
+  }
+  g.add(at(sph(.08, light, 8), 0, 1.15, .6));
+  const collar = at(mesh(new THREE.TorusGeometry(.14, .035, 6, 14), mat('#b82a2a')), 0, 1.3, -.46); collar.rotation.x = Math.PI / 2 - .5; g.add(collar);
+  g.add(at(sph(.06, M.gold, 10), 0, 1.16, -.52));
+  g.userData = { legs, head };
+  return g;
+}
+function animDeer(d, t, ph, fly) {
+  const u = d.userData, sp = fly ? 9 : 2, a = fly ? .7 : .08;
+  u.legs.forEach((l, i) => l.rotation.x = Math.sin(t * sp + ph + (i < 2 ? 0 : Math.PI * .7) + (i % 2) * .4) * a);
+  d.position.y = d.userData.y0 + (fly ? Math.sin(t * sp + ph) * .08 : 0);
+  u.head.rotation.x = Math.sin(t * 1.5 + ph) * .06;
+}
+function makeSled() {
+  const g = new THREE.Group();
+  const base = at(box(1.3, .45, 2.0, M.red), 0, .55, 0); g.add(base);
+  g.add(at(box(1.34, .06, 2.04, M.gold), 0, .8, 0));
+  g.add(at(box(1.3, .7, .2, M.red), 0, 1.0, .95));
+  g.add(at(box(1.34, .06, .24, M.gold), 0, 1.36, .95));
+  const curl = at(mesh(new THREE.TorusGeometry(.33, .13, 8, 16, Math.PI), M.red), 0, .66, -1.0); curl.rotation.y = Math.PI / 2; curl.rotation.z = Math.PI / 2; g.add(curl);
+  for (const s of [-1, 1]) {
+    g.add(at(box(.07, .07, 2.4, M.gold), s * .55, .08, .05));
+    const c2 = at(mesh(new THREE.TorusGeometry(.22, .035, 6, 12, Math.PI), M.gold), s * .55, .3, -1.15); c2.rotation.y = Math.PI / 2; c2.rotation.z = Math.PI / 2; g.add(c2);
+    for (const z of [-.6, .6]) g.add(at(box(.06, .28, .06, M.gold), s * .55, .22, z));
+  }
+  const sack = new THREE.Group(); at(sack, 0, .7, -.5); g.add(sack);
+  const sb = at(sph(.5, M.sack), 0, .42, 0); sb.scale.set(1, 1.05, .9); sack.add(sb);
+  sack.add(at(cyl(.12, .2, .12, M.gold), 0, .9, 0));
+  sack.add(at(makeGift('#3f8fe0', .3), -.12, .95, 0)); sack.add(at(makeGift('#2f9e5b', .26), .14, .92, .05));
+  const deer = [];
+  for (const s of [-1, 1]) { const d = at(makeDeer(), s * .62, .25, -3.0); d.userData.y0 = .25; g.add(d); deer.push(d); }
+  const rein = new THREE.LineBasicMaterial({ color: '#f0d060' });
+  for (const s of [-1, 1]) {
+    const lg = new THREE.BufferGeometry().setFromPoints([new V3(s * .35, 1.0, -.9), new V3(s * .62, 1.55, -3.5)]);
+    g.add(new THREE.Line(lg, rein));
+  }
+  const seat = at(new THREE.Object3D(), 0, .42, .42); g.add(seat);
+  g.userData = { sack, deer, seat };
+  return g;
+}
+function makeGift(color, s = .5, ribbon = '#ffe066') {
+  const g = new THREE.Group(), rm = mat(ribbon, { r: .5 });
+  g.add(at(box(s, s * .8, s, mat(color, { r: .6 })), 0, s * .4, 0));
+  g.add(at(box(s * 1.02, s * .82, s * .16, rm), 0, s * .4, 0));
+  g.add(at(box(s * .16, s * .82, s * 1.02, rm), 0, s * .4, 0));
+  for (const k of [-1, 1]) { const b = at(sph(s * .16, rm, 8), k * s * .14, s * .86, 0); b.scale.set(1.3, .8, .7); g.add(b); }
+  return g;
+}
+function makeElf(color) {
+  const g = new THREE.Group(), cm = mat(color);
+  g.add(at(mesh(new THREE.ConeGeometry(.28, .6, 14), cm), 0, .55, 0));
+  for (const s of [-1, 1]) g.add(at(cyl(.06, .06, .3, M.dgreen, 8), s * .1, .12, 0));
+  const head = at(new THREE.Group(), 0, 1.0, 0); g.add(head);
+  head.add(sph(.18, M.skin));
+  for (const s of [-1, 1]) { head.add(at(sph(.025, M.black, 6), s * .07, .03, .16)); const e = at(mesh(new THREE.ConeGeometry(.05, .16, 6), M.skin), s * .19, .02, 0); e.rotation.z = -s * 1.3; head.add(e); }
+  const hat = at(mesh(new THREE.ConeGeometry(.17, .5, 14), M.red), 0, .32, 0); hat.rotation.z = .25; head.add(hat);
+  head.add(at(sph(.05, M.white, 8), -.1, .55, 0));
+  const arms = [];
+  for (const s of [-1, 1]) { const p = at(new THREE.Group(), s * .17, .72, 0); p.add(at(cyl(.04, .04, .3, cm, 6), 0, -.15, 0)); p.rotation.z = s * .4; g.add(p); arms.push(p); }
+  g.userData = { arms };
+  return g;
+}
+
+/* ===================== いえ と まち ===================== */
+const HS = CFG.house;
+function roofGeo(W, D, R, ov) {
+  const sh = new THREE.Shape(); sh.moveTo(-(D / 2 + ov), 0); sh.lineTo(D / 2 + ov, 0); sh.lineTo(0, R); sh.lineTo(-(D / 2 + ov), 0);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: W + ov * 2, bevelEnabled: false });
+  g.rotateY(Math.PI / 2); g.translate(-(W / 2 + ov), 0, 0); return g;
+}
+function makeHouse(o) {
+  const W = o.W || HS.W, D = o.D || HS.D, H = o.H || HS.H, R = o.R || HS.R;
+  const g = new THREE.Group();
+  g.add(at(box(W, H, D, o.wall || M.wall), 0, H / 2, 0));
+  const roof = at(mesh(roofGeo(W, D, R, .45), mat(o.roof, { r: .7 })), 0, H, 0); g.add(roof);
+  // ゆき（むねと のきさき）
+  g.add(at(box(W + 1, .18, .5, M.snow), 0, H + R + .02, 0));
+  for (const s of [-1, 1]) { const e = at(box(W + .9, .14, .7, M.snow), 0, H + R * .12, s * (D / 2 + .1)); e.rotation.x = s * Math.atan2(R, D / 2 + .45); g.add(e); }
+  const wins = [], wm = o.lit ? M.winLit : M.winDark;
+  const wmat = o.ownWin ? wm.clone() : wm;
+  const nx = Math.max(2, Math.round(W / 3));
+  for (let i = 0; i < nx; i++) {
+    const x = (i - (nx - 1) / 2) * (W / nx);
+    if (i === Math.floor(nx / 2) && o.door !== false) { g.add(at(box(1.0, 2.0, .1, M.door), x, 1.0, D / 2 + .03)); continue; }
+    const w = at(box(1.0, 1.1, .08, wmat), x, H * .55, D / 2 + .03); g.add(w);
+    g.add(at(box(1.2, .1, .14, M.white), x, H * .55 - .62, D / 2 + .05));
+  }
+  for (const s of [-1, 1]) g.add(at(box(.08, 1.1, 1.0, wmat), s * (W / 2 + .03), H * .55, 0));
+  g.userData = { wmat, ridgeY: H + R, W, D };
+  return g;
+}
+function makeTree(h, r) {
+  const g = new THREE.Group();
+  g.add(at(cyl(.15 * h / 4, .2 * h / 4, h * .25, M.dbrown, 8), 0, h * .12, 0));
+  for (let i = 0; i < 3; i++) {
+    const rr = r * (1 - i * .25), y = h * (.3 + i * .22);
+    g.add(at(mesh(new THREE.ConeGeometry(rr, h * .4, 10), M.dgreen), 0, y, 0));
+    g.add(at(mesh(new THREE.ConeGeometry(rr * .55, h * .14, 10), M.snow), 0, y + h * .14, 0));
+  }
+  return g;
+}
+const TOWN = new THREE.Group(); scene.add(TOWN);
+const DECO_WIN = [];
+{
+  const ground = mesh(new THREE.PlaneGeometry(420, 900), mat('#e6ecf8', { r: 1 })); ground.rotation.x = -Math.PI / 2; at(ground, 0, 0, -250); TOWN.add(ground);
+  const r = rng(7), roofs = ['#8c3b3b', '#3b5a8c', '#5a7a4a', '#8c6a3b', '#6a4a7a', '#4a4a5a'], walls = [M.wall, M.wall2, M.wall3];
+  for (let z = 40; z > -520; z -= 13) {
+    for (const side of [-1, 1]) {
+      if (r() < .15) continue;
+      const x = side * (19 + r() * 6), W = 6 + r() * 4, D = 5 + r() * 2, H = 3.5 + r() * 3;
+      const lit = r() < .45;
+      const h = makeHouse({ W, D, H, R: 2 + r() * 1.2, roof: roofs[(r() * roofs.length) | 0], wall: walls[(r() * 3) | 0], lit, ownWin: true });
+      at(h, x, 0, z + r() * 4); TOWN.add(h); if (!lit) DECO_WIN.push(h.userData.wmat);
+      if (r() < .6) { const h2 = makeHouse({ W: 6, D: 5, H: 3.6 + r() * 2, R: 2, roof: roofs[(r() * roofs.length) | 0], wall: walls[(r() * 3) | 0], lit: r() < .5, ownWin: true }); at(h2, side * (33 + r() * 20), 0, z + r() * 6); TOWN.add(h2); if (h2.userData.wmat.color.getHexString() !== 'ffd77a') DECO_WIN.push(h2.userData.wmat); }
+    }
+  }
+  for (let i = 0; i < 9; i++) {
+    const zMid = CFG.firstZ - (i - .5) * CFG.spacing;
+    for (let k = 0; k < 3; k++) { const t = makeTree(3 + r() * 2.5, 1.2 + r() * .6); at(t, (r() - .5) * 22, 0, zMid + (r() - .5) * 14); TOWN.add(t); }
+  }
+  for (let i = 0; i < 40; i++) { const t = makeTree(4 + r() * 4, 1.6 + r()); const s = r() < .5 ? -1 : 1; at(t, s * (26 + r() * 50), 0, 30 - r() * 540); TOWN.add(t); }
+  const mt = mat('#9aa6c8', { r: 1 });
+  for (let i = 0; i < 9; i++) { const m = at(mesh(new THREE.ConeGeometry(60 + r() * 40, 70 + r() * 50, 8), mt), -320 + i * 80 + r() * 30, 30, -620 - r() * 60); TOWN.add(m); const pr = m.geometry.parameters, c = at(mesh(new THREE.ConeGeometry(pr.radius * 30 / pr.height * 1.04, 30, 8), M.snow), m.position.x, m.position.y + pr.height / 2 - 14.6, m.position.z); TOWN.add(c); }
+}
+// とどけさきの いえ（レベルごとに つくりなおす）
+const ROUTE = new THREE.Group(); scene.add(ROUTE);
+const ringMat = new THREE.MeshBasicMaterial({ color: '#ffd84a' });
+const starMarkMat = new THREE.MeshBasicMaterial({ color: '#ffd84a' });
+const starMarkGeo = (() => {
+  const sh = new THREE.Shape();
+  for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? .45 : 1; const x = Math.cos(a) * r, y = Math.sin(a) * r; if (i) sh.lineTo(x, y); else sh.moveTo(x, y); }
+  const g = new THREE.ExtrudeGeometry(sh, { depth: .25, bevelEnabled: true, bevelThickness: .08, bevelSize: .06, bevelSegments: 1 }); g.center(); return g;
+})();
+const cursorMat = new THREE.MeshBasicMaterial({ color: '#58b8ff', transparent: true, opacity: .85, depthWrite: false });
+const cursor = mesh(new THREE.RingGeometry(.55, .85, 28), cursorMat); cursor.rotation.x = -Math.PI / 2; cursor.visible = false; scene.add(cursor);
+function buildRoute(lv) {
+  for (const c of [...ROUTE.children]) ROUTE.remove(c);
+  const L = CFG.levels[lv], roofs = shuffle(ROOFS.slice()), wishes = shuffle(WISHES.slice()), kids = shuffle(KIDS.slice());
+  S.houses = [];
+  for (let i = 0; i < L.houses; i++) {
+    const x = L.xs[i], z = CFG.firstZ - i * CFG.spacing, side = (i % 2 ? -1 : 1) * (x > 0 ? -1 : 1);
+    const rf = roofs[i % roofs.length];
+    const h = makeHouse({ roof: rf.color, ownWin: true, lit: false, wall: [M.wall, M.wall2, M.wall3][i % 3] }); at(h, x, 0, z); ROUTE.add(h);
+    const ry = h.userData.ridgeY;
+    const land = new V3(x + side * CFG.landOff, ry, z), chim = new V3(x - side * CFG.chimOff, ry, z);
+    const ch = at(box(1.5, 2.2, 1.5, M.brick), chim.x, ry + .5, z); ROUTE.add(ch);
+    ROUTE.add(at(box(1.75, .25, 1.75, M.brick), chim.x, ry + 1.65, z));
+    ROUTE.add(at(box(1.8, .14, 1.8, M.snow), chim.x, ry + 1.84, z));
+    const hole = at(box(1.25, .02, 1.25, M.hole), chim.x, ry + 1.92, z); ROUTE.add(hole);
+    const ring = mesh(new THREE.TorusGeometry(1.0, .12, 8, 32), ringMat); ring.rotation.x = Math.PI / 2; at(ring, land.x, ry + .25, z); ROUTE.add(ring);
+    const beam = mesh(starMarkGeo, starMarkMat); beam.scale.setScalar(1.3); at(beam, land.x, ry + 4.2, z); beam.userData.y0 = ry + 4.2; ROUTE.add(beam);   // わっかの うえで まわる ほし（めじるし）
+    S.houses.push({ i, x, z, side, ry, land, chim, g: h, ring, beam, roof: rf, wish: wishes[i % wishes.length], kid: kids[i % kids.length], done: false, wind: 0 });
+  }
+  if (L.wind[1] > 0) for (const H of S.houses) H.wind = (Math.random() < .5 ? -1 : 1) * (L.wind[0] + Math.random() * (L.wind[1] - L.wind[0]));
+}
+
+/* ===================== ソリ・サンタ ===================== */
+const sledG = makeSled(); scene.add(sledG);
+const santa = makeSanta(); sledG.userData.seat.add(santa); santa.rotation.y = Math.PI;
+function seatSanta() { sledG.userData.seat.add(santa); santa.position.set(0, 0, 0); santa.rotation.set(0, Math.PI, 0); santa.scale.setScalar(1); armsUp(santa, 0); }
+
+/* ===================== こうじょう（つみこみ） ===================== */
+const WS = new V3(600, 0, 0);
+const SHOP = new THREE.Group(); at(SHOP, WS.x, WS.y, WS.z); scene.add(SHOP);
+const beltTex = canvasTex(128, 32, (g) => { g.fillStyle = '#3a3a44'; g.fillRect(0, 0, 128, 32); g.fillStyle = '#55555f'; for (let i = 0; i < 8; i++) g.fillRect(i * 16, 0, 6, 32); });
+beltTex.wrapS = THREE.RepeatWrapping; beltTex.repeat.set(6, 1);
+const ELVES = [];
+{
+  const floor = mesh(new THREE.PlaneGeometry(16, 14), mat('#a0703f')); floor.rotation.x = -Math.PI / 2; SHOP.add(floor);
+  const wallTex = canvasTex(128, 128, (g) => { g.fillStyle = '#b5372f'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#c9473d'; for (let i = 0; i < 4; i++) g.fillRect(i * 32, 0, 16, 128); });
+  wallTex.wrapS = wallTex.wrapT = THREE.RepeatWrapping; wallTex.repeat.set(4, 2);
+  const wm = mat('#ffffff', { x: { map: wallTex } });
+  SHOP.add(at(box(16, 7, .3, wm), 0, 3.5, -4.5));
+  for (const s of [-1, 1]) SHOP.add(at(box(.3, 7, 14, wm), s * 8, 3.5, 2));
+  SHOP.add(at(box(16, .3, 14, mat('#6a4428')), 0, 7, 2));
+  // たなと プレゼント
+  for (let r = 0; r < 2; r++) {
+    SHOP.add(at(box(9, .12, .8, M.brown), -1.5, 1.9 + r * 1.3, -4.0));
+    for (let i = 0; i < 9; i++) SHOP.add(at(makeGift(GIFT_COLORS[(i + r * 2) % 6], .55 + (i % 3) * .07), -5.5 + i * 1.0, 1.96 + r * 1.3, -4.0));
+  }
+  // まど と ガーランド
+  const win = at(box(2.6, 1.8, .1, mat('#22305e', { x: { emissive: new THREE.Color('#1a2550') } })), 5.2, 3.8, -4.3); SHOP.add(win);
+  for (let i = 0; i < 14; i++) SHOP.add(at(sph(.12, mat(GIFT_COLORS[i % 6], { x: { emissive: new THREE.Color(GIFT_COLORS[i % 6]), emissiveIntensity: .6 } }), 8), -7 + i * 1.08, 5.9 - Math.sin(i / 13 * Math.PI) * .5, -4.2));
+  // ベルト
+  const belt = at(box(7.2, .2, 1.3, mat('#ffffff', { x: { map: beltTex } })), -1.4, .95, 0); SHOP.add(belt);
+  SHOP.add(at(box(7.4, .9, 1.1, mat('#5d6b7a', { m: .3 })), -1.4, .42, 0));
+  for (const z of [-.7, .7]) SHOP.add(at(box(7.4, .14, .08, M.gold), -1.4, 1.1, z));
+  // こびと
+  [['#2f9e5b', -3.6], ['#3f8fe0', -.4]].forEach(([c, x]) => { SHOP.add(at(box(1.0, .6, .8, M.brown), x, .3, -1.5)); const e = at(makeElf(c), x, .6, -1.5); e.userData.y0 = .6; SHOP.add(e); ELVES.push(e); });
+  const pl = new THREE.PointLight('#ffcf8a', 30, 18, 1.2); at(pl, 0, 5, 3); SHOP.add(pl);
+}
+const SLED_WS = new V3(WS.x + 3.9, 0, WS.z - .3);
+
+/* ===================== へや（えんとつの なか） ===================== */
+const RM = new V3(-600, 0, 0);
+const ROOM = new THREE.Group(); at(ROOM, RM.x, RM.y, RM.z); scene.add(ROOM);
+const roomWallMat = mat('#e9d3b0');
+const roomGifts = new THREE.Group(); ROOM.add(roomGifts);
+const roomSanta = makeSanta(); ROOM.add(roomSanta);
+const roomTree = new THREE.Group();
+{
+  const floor = mesh(new THREE.PlaneGeometry(12, 10), mat('#9a6a3e')); floor.rotation.x = -Math.PI / 2; ROOM.add(floor);
+  const rug = mesh(new THREE.CircleGeometry(1.8, 32), mat('#b33a3a')); rug.rotation.x = -Math.PI / 2; at(rug, 0, .01, -.5); ROOM.add(rug);
+  ROOM.add(at(box(12, 5, .2, roomWallMat), 0, 2.5, -4));
+  for (const s of [-1, 1]) ROOM.add(at(box(.2, 5, 10, roomWallMat), s * 6, 2.5, 1));
+  ROOM.add(at(box(12, .2, 10, mat('#f3ead8')), 0, 5, 1));
+  ROOM.add(at(box(12, .25, .1, M.white), 0, .12, -3.88));
+  // だんろ
+  // だんろは かべから てまえに でている。なかは くうどうで、うえは てんじょうまで えんとつ（サンタさんは うえから おりて くる）
+  for (const s of [-1, 1]) ROOM.add(at(box(.55, 1.9, 1.1, M.brick), -1.6 + s * 1.125, .95, -3.45));
+  ROOM.add(at(box(2.8, 3.1, 1.1, M.brick), -1.6, 3.45, -3.45));
+  ROOM.add(at(box(3.1, .18, 1.3, M.white), -1.6, 2.0, -3.4));
+  ROOM.add(at(box(1.7, 1.9, .1, new THREE.MeshBasicMaterial({ color: '#1c1410' })), -1.6, .95, -3.95));
+  ROOM.add(at(box(2.0, .06, 1.3, mat('#3a2a22')), -1.6, .03, -3.4));
+  const fire = at(mesh(new THREE.ConeGeometry(.35, .7, 8), new THREE.MeshBasicMaterial({ color: '#ff9a2a' })), -1.6, .4, -3.55); ROOM.add(fire); ROOM.userData.fire = fire;
+  for (const x of [-.25, 0, .25]) { const lg = at(cyl(.08, .08, .7, M.dbrown, 6), -1.6 + x * .3, .1, -3.55 + x * .2); lg.rotation.z = Math.PI / 2; lg.rotation.y = x * 2; ROOM.add(lg); }
+  for (const s of [-1, 1]) { const st = at(new THREE.Group(), -1.6 + s * 1.1, 1.85, -2.72); st.add(at(box(.3, .45, .12, M.red), 0, -.2, 0)); st.add(at(box(.32, .12, .14, M.white), 0, 0, 0)); st.add(at(box(.2, .14, .12, M.red), .1, -.43, 0)); ROOM.add(st); }
+  const pl = new THREE.PointLight('#ffb060', 25, 14, 1.2); at(pl, -1.6, 1.2, -2.2); ROOM.add(pl); ROOM.userData.fireL = pl;
+  const pl2 = new THREE.PointLight('#fff0d0', 12, 14, 1.2); at(pl2, 1.5, 3.5, 1); ROOM.add(pl2);
+  // ツリー
+  at(roomTree, 2.6, 0, -2.6); ROOM.add(roomTree);
+  roomTree.add(at(cyl(.2, .25, 1.0, M.dbrown, 8), 0, .5, 0));
+  for (let i = 0; i < 4; i++) roomTree.add(at(mesh(new THREE.ConeGeometry(1.3 - i * .27, 1.1, 14), M.green), 0, 1.15 + i * .62, 0));
+  roomTree.add(at(mesh(new THREE.OctahedronGeometry(.25), mat('#ffd84a', { x: { emissive: new THREE.Color('#ffc000'), emissiveIntensity: 1 } })), 0, 3.6, 0));
+  const r = rng(5);
+  for (let i = 0; i < 26; i++) { const y = 1.05 + r() * 2.2, rr = (1.3 - (y - .85) * .36) * .95, a = r() * Math.PI * 2; roomTree.add(at(sph(.08, mat(GIFT_COLORS[i % 6], { x: { emissive: new THREE.Color(GIFT_COLORS[i % 6]), emissiveIntensity: .7 } }), 8), Math.cos(a) * rr, y, Math.sin(a) * rr)); }
+  // まど（そとは よる）
+  ROOM.add(at(box(2.2, 1.8, .1, mat('#1b2650', { x: { emissive: new THREE.Color('#141d40') } })), 2.2, 2.6, -3.88));
+  ROOM.add(at(box(.1, 1.8, .12, M.white), 2.2, 2.6, -3.82)); ROOM.add(at(box(2.2, .1, .12, M.white), 2.2, 2.6, -3.82));
+  // ソファ
+  ROOM.add(at(box(2.4, .5, 1.0, mat('#3f6a9e')), -3.6, .45, .8)); ROOM.add(at(box(2.4, .8, .3, mat('#3f6a9e')), -3.6, .9, 1.25));
+}
+
+/* ===================== タイマー・トゥイーン ===================== */
+const TW = [];
+function tween(dur, fn, done, ez = ease) { const t = { t: 0, dur, fn, done, ez }; TW.push(t); fn(0); return t; }
+function stepTweens(dt) {
+  for (let i = 0; i < TW.length; i++) {
+    const t = TW[i]; t.t += dt; const k = Math.min(1, t.t / t.dur); t.fn(t.ez(k));
+    if (k >= 1) { TW.splice(i--, 1); if (t.done) t.done(); }
+  }
+}
+function later(sec, fn) { S.timers.push({ t: sec, fn }); }
+function stepTimers(dt) {
+  for (let i = 0; i < S.timers.length; i++) { const tm = S.timers[i]; tm.t -= dt; if (tm.t <= 0) { S.timers.splice(i--, 1); tm.fn(); } }
+}
+function fade(to, then, sec = .45) { S.fadeT = to; S.fadeSp = 1 / sec; if (then) later(sec + .02, then); }
+const FX = [];
+function sparkle(pos, n = 16, col = '#ffe680') {
+  for (let i = 0; i < n; i++) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, color: col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    s.position.copy(pos); s.scale.setScalar(.35); scene.add(s);
+    const a = Math.random() * Math.PI * 2, u = Math.random() * 2 - .4;
+    FX.push({ s, v: new V3(Math.cos(a) * 2.2, 2 + u * 2, Math.sin(a) * 2.2), t: 0, life: .9 + Math.random() * .4 });
+  }
+}
+function soot(pos, n = 12) {
+  for (let i = 0; i < n; i++) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, color: '#6a6460', transparent: true, depthWrite: false }));
+    s.position.copy(pos); s.scale.setScalar(.5); scene.add(s);
+    const a = Math.random() * Math.PI * 2;
+    FX.push({ s, v: new V3(Math.cos(a) * 1.4, .8 + Math.random(), Math.abs(Math.sin(a)) * 1.2), t: 0, life: 1 + Math.random() * .5, grow: 1.2, g: 0 });
+  }
+}
+function stepFx(dt) {
+  for (let i = FX.length - 1; i >= 0; i--) {
+    const f = FX[i]; f.t += dt; f.v.y -= (f.g ?? 3) * dt; if (f.grow) f.s.scale.setScalar(.5 + f.t * f.grow); f.s.position.addScaledVector(f.v, dt); f.s.material.opacity = 1 - f.t / f.life;
+    if (f.t >= f.life) { scene.remove(f.s); f.s.material.dispose(); FX.splice(i, 1); }
+  }
+}
+
+/* ===================== 画面の表示 ===================== */
+function setStatus(html) { $('status').innerHTML = html; }
+let toastTimer = null;
+function toast(html, kind = '', sec = 2.4) {
+  const t = $('toast'); t.innerHTML = html; t.className = 'panel show ' + kind;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = 'panel', sec * 1000);
+}
+const LVNAME = { 1: 'レベル1 かんたん', 2: 'レベル2 ふつう', 3: 'レベル3 ちょいムズ' };
+function chipOf(H) { return `<span class="chip" style="background:${H.roof.color}"></span>`; }
+function updateInfo() {
+  $('infoLv').textContent = LVNAME[S.level] || '';
+  let h = '';
+  if (S.mode === 'load') {
+    if (S.level === 2) h = `🎁 つんだ ${S.loaded} / ${S.need}`;
+    if (S.level === 3) h = `✉️ てがみ ${Math.min(S.li + 1, S.letters.length)} / ${S.letters.length}`;
+  } else {
+    h = `🏠 とどけた ${S.delivered} / ${S.houses.length}`;
+    const H = S.houses[S.hi];
+    if (S.level === 3 && H && !H.done) h += `<br>つぎ ${chipOf(H)}${H.wish.em}`;
+  }
+  $('infoProg').innerHTML = h;
+}
+const ACT = {
+  land:  { ic: '⬇️', tx: 'おりる' },
+  chim:  { ic: '🚶', tx: 'えんとつへ' },
+  enter: { ic: '🎁', tx: 'はいる' },
+};
+function setAct(kind, ready) {
+  S.act.kind = kind; S.act.ready = !!ready;
+  const b = $('btnAct');
+  if (!kind) { b.hidden = true; return; }
+  const a = ACT[kind]; const html = `<span class="ic">${a.ic}</span>${a.tx}`;
+  if (b.dataset.k !== kind) { b.innerHTML = html; b.dataset.k = kind; }
+  b.hidden = false; b.classList.toggle('ready', !!ready); b.classList.toggle('glow', !!ready);
+}
+function showMove(on) { $('btnL').hidden = $('btnR').hidden = !on; if (!on) { S.inp.l = S.inp.r = false; $('btnL').classList.remove('on', 'glow'); $('btnR').classList.remove('on', 'glow'); } }
+function setWindUI() {
+  const L = CFG.levels[S.level]; const show = S.phase === 'play' && L && L.wind[1] > 0 && ['fly', 'landing', 'roof', 'takeoff'].includes(S.mode);
+  $('windBox').hidden = !show; if (!show) return;
+  const w = S.wind, s = Math.min(1, Math.abs(w) / 2.4);
+  $('sock').style.transform = `scaleX(${(w >= 0 ? 1 : -1) * (.35 + s * .75)})`;
+}
+
+/* ===================== せつめい画面 ===================== */
+const MINI = (t) => `<span class="mini">${t}</span>`, ARW = (t) => `<span class="mini arw">${t}</span>`;
+const HELP = {
+  1: { title: 'レベル1　かんたん', lead: 'ソリは じどうで おうちの うえまで とんで いくよ。<b>ひかる ボタン</b>を じゅんばんに おしてね。おうちは 4けん。',
+    steps: [['🛷🏠', '<b>とまるのを まつ</b>', 'ソリが おうちの うえで とまるよ'], ['⬇️', MINI('おりる'), 'やねに おりる'], ['🚶', MINI('えんとつへ'), 'サンタさんが あるいて いく'], ['🎁', MINI('はいる'), 'えんとつから はいって プレゼントを おく']] },
+  2: { title: 'レベル2　ふつう', lead: 'まず こうじょうで プレゼントを つむよ。それから ソリを うごかして、やねの <b style="color:#c99a00">きいろい わっか</b>に おりよう。おうちは 5けん。',
+    steps: [['🎁👆', '<b>プレゼントを つむ</b>', 'ながれて くる プレゼントを タップ。おうちの かずだけ（5こ）'], [ARW('◀') + ' ' + ARW('▶'), '<b>ソリを うごかす</b>', 'あおい まるを きいろい わっかに あわせる'], ['⬇️', MINI('おりる'), 'わっかの うえで ボタンが ひかったら おす'], [ARW('◀') + ' ' + ARW('▶') + ' 🎁', '<b>えんとつへ</b>', 'あるいて いって ' + MINI('はいる')]] },
+  3: { title: 'レベル3　ちょいムズ', lead: 'こどもの おてがみを よんで、ほしい ものを つもう。そらでは <b>かぜ</b>が ふくよ。ゆきの ながれと ふきながしを みてね。',
+    steps: [['✉️👆', '<b>おてがみ</b>', 'ほしい ものを えらんで つむ'], [ARW('◀') + ' ' + ARW('▶'), '<b>かぜに まけない</b>', 'ながされる ほうと はんたいに うごかす'], ['⬇️', MINI('おりる'), 'わっかの うえで おす'], [ARW('◀') + ' ' + ARW('▶') + ' 🎁', '<b>えんとつへ</b>', 'あるいて いって ' + MINI('はいる')]] },
+};
+function showHelp(open) {
+  if (!open) {
+    $('help').hidden = true; SND.init(); S.paused = false;
+    if (!S.running) { S.running = true; startLevel(); }
+    return;
+  }
+  const h = HELP[S.level];
+  const tip = S.level === 1 ? 'ボタンが <b style="color:#d48a00">ひかって</b> いる ときに おしてね。'
+    : 'おうちを <b>とおりすぎて</b> しまったら、もういちど やりなおし。とおりすぎたり、まちがえたり しないと ★が 3つ もらえるよ。';
+  $('helpSheet').innerHTML = `<h2>${h.title}</h2><div class="lead">${h.lead}</div>
+    <div class="steps">${h.steps.map((s, i) => `<div class="step"><span class="no">${i + 1}</span><span class="ic">${s[0]}</span>${s[1]}<br>${s[2]}</div>`).join('')}</div>
+    <div class="hBox"><h3>💡 ポイント</h3>${tip}<br>🎵 ボタンで おんがくを けしたり だしたり できるよ。</div>
+    <div class="hFoot"><button class="bigBtn sub" id="hTitle">レベルを えらぶ</button><button class="bigBtn" id="hStart">${S.running ? 'つづける' : 'はじめる'}</button></div>`;
+  $('help').hidden = false; S.paused = true; S.inp.l = S.inp.r = false;
+  $('hStart').onclick = () => { SND.init(); SND.click(); showHelp(false); };
+  $('hTitle').onclick = () => { SND.init(); SND.click(); toTitle(); };
+}
+
+/* ===================== レベルの ながれ ===================== */
+function resetLevel() {
+  S.timers = []; TW.length = 0;
+  for (const f of FX) scene.remove(f.s); FX.length = 0;
+  for (const g of BELT) SHOP.remove(g.o); BELT.length = 0;
+  for (const c of [...roomGifts.children]) roomGifts.remove(c);
+  S.hi = 0; S.delivered = 0; S.mistakes = 0; S.playT = 0; S.busy = false; S.running = false; S.loaded = 0; S.li = 0; S.letters = []; S.wind = 0; S.walking = 0;
+  S.fadeK = S.fadeT = 0; $('fade').style.opacity = 0;
+  setAct(null); showMove(false); $('letter').hidden = true; cursor.visible = false;
+  seatSanta(); sledG.rotation.set(0, 0, 0); sledG.scale.setScalar(1);
+  setSky(0); for (const m of DECO_WIN) m.color.copy(M.winDark.color);
+  SND.wind(0);
+}
+function chooseLevel(lv) {
+  resetLevel(); clearTimeout(toastTimer); $('toast').className = 'panel';
+  S.level = lv; S.phase = 'play'; S.paused = true;
+  $('title').hidden = true; $('result').hidden = true; $('hud').hidden = false;
+  buildRoute(lv);
+  const L = CFG.levels[lv];
+  snowGeo.setDrawRange(0, L.snow);
+  if (L.load) setupLoad(); else setupFly();
+  updateInfo();
+  showHelp(true);
+}
+function toTitle() {
+  resetLevel(); S.phase = 'title'; S.mode = 'title'; S.level = 0; S.paused = false;
+  $('help').hidden = true; $('result').hidden = true; $('hud').hidden = true; $('title').hidden = false;
+  buildRoute(1); snowGeo.setDrawRange(0, 900);
+}
+function startLevel() {
+  SND.restart();
+  if (S.mode === 'load') startLoad(); else startFly();
+}
+
+/* ---------- つみこみ ---------- */
+const BELT = [];
+function setupLoad() {
+  S.mode = 'load'; snow.visible = false;
+  sledG.position.copy(SLED_WS); sledG.rotation.set(0, 0, 0);
+  sledG.userData.sack.scale.setScalar(S.level === 2 ? .45 : .5);
+  camera.position.set(WS.x + .3, 2.7, WS.z + 7.4); camera.lookAt(WS.x + .5, 1.35, WS.z - .6);
+  if (S.level === 2) { S.need = S.houses.length; S.loaded = 0; setStatus('ながれて くる プレゼントを タップして つもう'); }
+  else {
+    S.letters = S.houses.map(H => H); S.li = 0;
+    setStatus('おてがみを よんで、ほしい ものを えらぼう');
+  }
+}
+function startLoad() {
+  S.beltT = .2;
+  if (S.level === 3) showLetter();
+}
+function spawnBelt() {
+  const col = GIFT_COLORS[(Math.random() * 6) | 0], sz = .55 + Math.random() * .15;
+  const o = makeGift(col, sz); at(o, -4.9, 1.05, 0); SHOP.add(o);
+  const hit = mesh(new THREE.BoxGeometry(1.0, 1.0, 1.3), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = .4; o.add(hit);
+  BELT.push({ o, hit, st: 'belt' });
+}
+function stepLoad(dt) {
+  ELVES.forEach((e, i) => { e.userData.arms[1].rotation.z = .4 + Math.abs(Math.sin(S.elapsed * 3 + i)) * 1.6; e.position.y = e.userData.y0 + Math.abs(Math.sin(S.elapsed * 3 + i)) * .08; });
+  for (const d of sledG.userData.deer) animDeer(d, S.elapsed, d.position.x, false);
+  if (S.level !== 2) return;
+  beltTex.offset.x -= CFG.belt.speed * dt / 7.2 * 6;
+  if (S.loaded < S.need) { S.beltT -= dt; if (S.beltT <= 0) { S.beltT = CFG.belt.every; spawnBelt(); } }
+  for (let i = BELT.length - 1; i >= 0; i--) {
+    const b = BELT[i]; if (b.st !== 'belt') continue;
+    b.o.position.x += CFG.belt.speed * dt;
+    if (b.o.position.x > 2.1) { b.st = 'off'; const o = b.o; tween(.5, k => { o.position.x = 2.1 + k * .6; o.position.y = 1.05 - k * 1.2; o.scale.setScalar(1 - k); }, () => { SHOP.remove(o); BELT.splice(BELT.indexOf(b), 1); }); }
+  }
+}
+function tapGift(b) {
+  if (!b || b.st !== 'belt' || S.loaded >= S.need) return false;
+  b.st = 'fly'; S.loaded++; SND.pick(); updateInfo();
+  const o = b.o, p0 = o.position.clone(), p1 = sledG.userData.sack.getWorldPosition(new V3()).sub(WS).add(new V3(0, 1.0, 0));
+  const sk = sledG.userData.sack, s0 = sk.scale.x, n = S.loaded;
+  tween(.7, k => { o.position.lerpVectors(p0, p1, k); o.position.y += Math.sin(k * Math.PI) * 1.6; o.scale.setScalar(1 - k * .6); }, () => {
+    SHOP.remove(o); BELT.splice(BELT.indexOf(b), 1); SND.pop();
+    tween(.25, k => sk.scale.setScalar(lerp(s0, .45 + .55 * n / S.need, k)));
+    sparkle(p1.clone().add(WS), 8);
+    if (n >= S.need) loadDone();
+  }, k => k);
+  return true;
+}
+function showLetter() {
+  const H = S.letters[S.li]; S.wrongNow = false;
+  $('letter').hidden = false;
+  $('letterNo').textContent = `${S.li + 1} / ${S.letters.length}`;
+  $('letterBody').innerHTML = `${chipOf(H)}${H.roof.name} やねの おうちの ${H.kid}です。<br>${H.wish.em} <u>${H.wish.name}</u>が ほしいです。`;
+  const opts = shuffle([H.wish, ...shuffle(WISHES.filter(w => w !== H.wish)).slice(0, 3)]);
+  $('choices').innerHTML = opts.map(w => `<button class="ch" data-k="${w.key}"><span class="em">${w.em}</span>${w.short}</button>`).join('');
+  $('choices').querySelectorAll('.ch').forEach(b => b.addEventListener('pointerdown', () => { SND.init(); pickWish(b.dataset.k); }));
+  updateInfo();
+}
+function pickWish(key) {
+  if (S.mode !== 'load' || S.level !== 3 || S.paused || S.busy) return false;
+  const H = S.letters[S.li]; const btn = $('choices').querySelector(`[data-k="${key}"]`);
+  if (key !== H.wish.key) {
+    S.mistakes++; SND.bad(); if (btn) { btn.classList.remove('bad'); void btn.offsetWidth; btn.classList.add('bad'); }
+    toast('おてがみを もういちど よんでね', 'bad', 1.6);
+    const ok = $('choices').querySelector(`[data-k="${H.wish.key}"]`); if (ok) ok.classList.add('glow');
+    return false;
+  }
+  S.busy = true; SND.pick();
+  const o = makeGift(H.roof.color, .6); at(o, 0, 1.05, 0); SHOP.add(o);
+  const p0 = o.position.clone(), p1 = sledG.userData.sack.getWorldPosition(new V3()).sub(WS).add(new V3(0, 1.0, 0)), sk = sledG.userData.sack, n = S.li + 1;
+  tween(.8, k => { o.position.lerpVectors(p0, p1, k); o.position.y += Math.sin(k * Math.PI) * 1.8; o.scale.setScalar(1 - k * .6); }, () => {
+    SHOP.remove(o); SND.pop(); sparkle(p1.clone().add(WS), 8);
+    tween(.25, k => sk.scale.setScalar(.5 + .5 * n / S.letters.length));
+    S.li++; S.busy = false;
+    if (S.li >= S.letters.length) { $('letter').hidden = true; loadDone(); } else showLetter();
+  }, k => k);
+  return true;
+}
+function loadDone() {
+  S.mode = 'loaded'; updateInfo();
+  setStatus('じゅんび OK！ しゅっぱつ！'); toast('🎅 じゅんび OK！ しゅっぱつ！', 'good', 1.8); SND.bells();
+  later(1.8, () => fade(1, () => { setupFly(); startFly(); fade(0); }));
+}
+
+/* ---------- そら ---------- */
+function setupFly() {
+  S.mode = 'fly'; snow.visible = true;
+  sledG.position.set(0, CFG.flyY, CFG.startZ); sledG.rotation.set(0, 0, 0); S.v = 0; S.vx = 0;
+  sledG.userData.sack.scale.setScalar(1);
+  setStatus('おうちに むかって しゅっぱつ！');
+  camSnap();
+}
+function startFly() {
+  S.mode = 'fly'; S.v = CFG.levels[S.level].fast * .6; nextHouse(true);
+  toast('🎅 しゅっぱつ！', 'good', 1.4); SND.bells();
+}
+function nextHouse(first) {
+  const H = S.houses[S.hi]; S.windBase = H.wind;
+  const L = CFG.levels[S.level];
+  showMove(!L.auto); setAct(L.auto ? null : 'land', false);
+  setStatus(L.auto ? 'つぎの おうちへ とんで いくよ' : (S.level === 3 ? `${H.roof.name} やねの おうちの わっかに おりよう` : 'やねの きいろい わっかに あわせよう'));
+  updateInfo(); setWindUI();
+}
+function stepFly(dt) {
+  const L = CFG.levels[S.level], H = S.houses[S.hi], p = sledG.position;
+  const dz = p.z - H.z;
+  S.wind = S.windBase * (.9 + .12 * Math.sin(S.elapsed * 1.3) + .06 * Math.sin(S.elapsed * 3.1));
+  if (L.auto) {
+    const target = Math.min(L.fast, Math.max(0, dz - CFG.autoHover) * 1.2);
+    S.v = target; p.z -= S.v * dt;
+    S.vx = (H.land.x - p.x) * Math.min(1, dt * 1.6) / Math.max(dt, 1e-4); p.x += S.vx * dt;
+    const ready = dz - CFG.autoHover < .4;
+    setAct(ready ? 'land' : null, ready);
+    if (ready) setStatus('「おりる」を おそう');
+  } else {
+    const tv = (dz < CFG.slowZone && dz > CFG.passDz) ? L.slow : L.fast;
+    S.v += (tv - S.v) * Math.min(1, dt * 2.2); p.z -= S.v * dt;
+    const inp = (S.inp.r ? 1 : 0) - (S.inp.l ? 1 : 0);
+    S.vx = inp * CFG.steer + S.wind; p.x = clamp(p.x + S.vx * dt, -CFG.xMax, CFG.xMax);
+    const dx = H.land.x - p.x, inWin = dz <= CFG.landWin[1] && dz >= CFG.landWin[0], aligned = Math.abs(dx) < L.tol;
+    setAct('land', inWin && aligned);
+    if (L.arrowHint) { const need = dz < CFG.slowZone + 20 && !aligned; $('btnL').classList.toggle('glow', need && dx < 0); $('btnR').classList.toggle('glow', need && dx > 0); }
+    if (dz < CFG.passDz) { missHouse(); return; }
+  }
+  // あおい まる（ソリの した）
+  const near = dz < 45 && dz > CFG.passDz && !L.auto;
+  cursor.visible = near;
+  if (near) {
+    const ok = Math.abs(H.land.x - p.x) < L.tol && dz <= CFG.landWin[1] && dz >= CFG.landWin[0];
+    cursorMat.color.set(ok ? '#4be37a' : '#58b8ff');
+    cursor.position.set(p.x, H.ry + .3, p.z);
+  }
+  sledG.rotation.z = lerp(sledG.rotation.z, -S.vx * .05, Math.min(1, dt * 4));
+  sledG.position.y = CFG.flyY + Math.sin(S.elapsed * 2) * .15;
+  SND.wind(Math.abs(S.wind) * .04);
+}
+function missHouse() {
+  S.mistakes++; SND.bad(); S.mode = 'miss'; setAct(null); showMove(false); cursor.visible = false;
+  toast('とおりすぎちゃった！ もういちど', 'bad', 1.8);
+  later(.8, () => fade(1, () => {
+    const H = S.houses[S.hi]; sledG.position.set(sledG.position.x, CFG.flyY, H.z + 42); S.v = CFG.levels[S.level].fast * .5;
+    camSnap(); S.mode = 'fly'; nextHouse(); fade(0);
+  }));
+}
+function pressAct() {
+  if (S.phase !== 'play' || S.paused || !S.running) return false;
+  const k = S.act.kind;
+  if (!k) return false;
+  if (!S.act.ready) {
+    SND.click();
+    if (k === 'land') toast(CFG.levels[S.level].auto ? 'もうすこし まってね' : 'あおい まるを きいろい わっかに あわせてね', '', 1.6);
+    if (k === 'enter') toast('えんとつの そばまで あるいてね', '', 1.6);
+    return false;
+  }
+  SND.click();
+  if (k === 'land') doLand();
+  else if (k === 'chim') { setAct(null); S.autoWalk = true; }
+  else if (k === 'enter') doEnter();
+  return true;
+}
+function doLand() {
+  const H = S.houses[S.hi]; S.mode = 'landing'; setAct(null); showMove(false); cursor.visible = false;
+  setStatus('やねに おりるよ'); SND.bells();
+  const p0 = sledG.position.clone(), p1 = new V3(H.land.x, H.ry + .02, H.z), y0 = sledG.rotation.y, y1 = -H.side * Math.PI / 2, rz = sledG.rotation.z;
+  tween(1.6, k => {
+    sledG.position.lerpVectors(p0, p1, k); sledG.position.y += Math.sin(k * Math.PI) * .8;
+    sledG.rotation.y = lerp(y0, y1, k); sledG.rotation.z = rz * (1 - k);
+  }, () => {
+    SND.land(); sparkle(p1.clone().add(new V3(0, .2, 0)), 10, '#ffffff'); H.ring.visible = H.beam.visible = false;
+    // サンタさんが おりる
+    scene.attach(santa); const s0 = santa.position.clone(), s1 = new V3(H.land.x - H.side * 1.7, H.ry, H.z);
+    const r0 = santa.rotation.y, r1 = -H.side * Math.PI / 2;
+    later(.3, () => tween(.6, k => { santa.position.lerpVectors(s0, s1, k); santa.position.y += Math.sin(k * Math.PI) * .7; santa.rotation.y = lerp(r0, r1, k); }, () => {
+      S.mode = 'roof'; S.santaX = s1.x; S.autoWalk = false;
+      const L = CFG.levels[S.level];
+      if (L.auto) { setAct('chim', true); setStatus('「えんとつへ」を おそう'); }
+      else { showMove(true); setAct('enter', false); setStatus('◀ ▶ で えんとつまで あるこう'); }
+    }));
+  });
+}
+function stepRoof(dt) {
+  const H = S.houses[S.hi], L = CFG.levels[S.level];
+  let mv = 0;
+  const stopX = H.chim.x + H.side * CFG.chimStop;
+  if (S.autoWalk) { const d = stopX - S.santaX; mv = Math.sign(d) * Math.min(Math.abs(d), CFG.walk * dt); if (Math.abs(d) < .02) { S.autoWalk = false; S.santaX = stopX; } }
+  else if (!L.auto) {
+    const inp = (S.inp.r ? 1 : 0) - (S.inp.l ? 1 : 0);
+    mv = (inp * CFG.walk + (inp ? S.wind * CFG.windOnSanta : 0)) * dt;
+    S.wind = S.windBase * .6;
+  }
+  const a0 = stopX, a1 = H.land.x - H.side * 1.7;
+  S.santaX = clamp(S.santaX + mv, Math.min(a0, a1), Math.max(a0, a1));
+  const walking = Math.abs(mv) > 1e-5;
+  santa.position.set(S.santaX, H.ry + (walking ? Math.abs(Math.sin(S.elapsed * 10)) * .05 : 0), H.z);
+  if (walking) { santa.rotation.y = Math.sign(mv) * Math.PI / 2; S.stepT = (S.stepT || 0) - dt; if (S.stepT <= 0) { S.stepT = .3; SND.step(); } }
+  animSanta(santa, walking, S.elapsed);
+  const near = Math.abs(S.santaX - stopX) < .5;
+  if (L.auto) { if (!S.autoWalk && near && S.act.kind !== 'enter') { setAct('enter', true); setStatus('「はいる」を おそう'); } }
+  else { setAct('enter', near); setStatus(near ? '「はいる」を おそう' : '◀ ▶ で えんとつまで あるこう'); }
+}
+function doEnter() {
+  const H = S.houses[S.hi]; S.mode = 'enter'; setAct(null); showMove(false); animSanta(santa, false, 0);
+  setStatus('えんとつに はいるよ');
+  const p0 = santa.position.clone(), p1 = new V3(H.chim.x, H.ry + 1.92, H.z), r0 = santa.rotation.y;
+  // よこへは おそく、うえへは はやく（えんとつの ふちに ぶつからない）
+  tween(.8, k => { santa.position.x = lerp(p0.x, p1.x, k * k); santa.position.y = p0.y + (p1.y - p0.y) * Math.sin(k * Math.PI / 2) + Math.sin(k * Math.PI) * .6; santa.rotation.y = lerp(r0, 0, k); armsUp(santa, k); }, () => {
+    SND.whoosh();
+    tween(1.1, k => { santa.position.y = p1.y - k * 2.6; }, () => fade(1, roomScene), k => k * k);
+  }, k => k);
+}
+function roomScene() {
+  const H = S.houses[S.hi]; S.mode = 'room'; snow.visible = false; SND.wind(0); setWindUI();
+  roomWallMat.color.set(['#e9d3b0', '#d6e2c4', '#cfdcec', '#ecd0d6', '#e6dcc0'][S.hi % 5]);
+  for (const c of [...roomGifts.children]) roomGifts.remove(c);
+  camera.position.set(RM.x + .4, 2.5, RM.z + 5.6); camera.lookAt(RM.x + .4, 1.2, RM.z - 2);
+  roomSanta.visible = true; roomSanta.scale.setScalar(1); at(roomSanta, -1.6, 2.6, -3.45); roomSanta.rotation.y = 0; armsUp(roomSanta, 1);
+  S.fireK = 1;
+  setStatus('ツリーの したに プレゼントを おこう');
+  fade(0);
+  const gift = makeGift(H.roof.color, .6);
+  const walkTo = (to, sec, then) => {
+    const a = roomSanta.position.clone(); roomSanta.rotation.y = Math.atan2(to.x - a.x, to.z - a.z);
+    tween(sec, k => { roomSanta.position.lerpVectors(a, to, k); animSanta(roomSanta, true, S.elapsed); }, () => { animSanta(roomSanta, false, 0); then(); }, k => k);
+  };
+  // だんろの ひが きえて、うえから サンタさんが おりて くる
+  later(.3, () => { SND.puff(); tween(.4, k => S.fireK = 1 - k); });
+  later(.9, () => {
+    SND.whoosh();
+    tween(.5, k => { roomSanta.position.y = 2.6 * (1 - k); }, () => {
+      SND.land(); soot(new V3(RM.x - 1.6, .3, RM.z - 3.1), 14); armsUp(roomSanta, 0);
+      later(.4, () => walkTo(new V3(-1.6, 0, -2.1), .7, () => walkTo(new V3(1.0, 0, -.7), 1.3, () => {
+        roomSanta.rotation.y = Math.atan2(1.75 - 1.0, -1.55 + .7);
+        roomGifts.add(gift); const g0 = new V3(1.25, 1.0, -1.0), g1 = new V3(1.75, 0, -1.55);
+        tween(.7, k => { gift.position.lerpVectors(g0, g1, k); gift.position.y += Math.sin(k * Math.PI) * .4; }, () => {
+          SND.sparkle(); sparkle(new V3(RM.x + 1.75, .6, RM.z - 1.55), 18);
+          toast('🎄 メリークリスマス！', 'good', 2.2);
+          // だんろの なかへ もどって、うえへ のぼって いく
+          later(1.4, () => walkTo(new V3(-1.6, 0, -2.1), 1.2, () => walkTo(new V3(-1.6, 0, -3.45), .6, () => {
+            roomSanta.rotation.y = 0; armsUp(roomSanta, 1); SND.whoosh(); soot(new V3(RM.x - 1.6, .4, RM.z - 3.1), 8);
+            tween(.5, k => { roomSanta.position.y = 2.8 * k; }, () => { tween(.4, k => S.fireK = k); fade(1, exitScene); }, k => k * k);
+          })));
+        });
+      })));
+    }, k => k * k);
+  });
+}
+function exitScene() {
+  const H = S.houses[S.hi]; S.mode = 'exit'; snow.visible = true;
+  santa.scale.setScalar(1); santa.rotation.y = 0; at(santa, H.chim.x, H.ry - .7, H.z);
+  camSnap(); fade(0); setStatus('ソリに もどるよ');
+  later(.4, () => {
+    SND.pop();
+    armsUp(santa, 1);
+    tween(.9, k => { santa.position.y = H.ry - .7 + k * 2.62; }, () => {
+      const p0 = santa.position.clone(), p1 = new V3(H.chim.x + H.side * CFG.chimStop, H.ry, H.z);
+      santa.rotation.y = H.side * Math.PI / 2;
+      tween(.6, k => { const kx = 1 - (1 - k) * (1 - k); santa.position.x = lerp(p0.x, p1.x, kx); santa.position.y = p1.y + (p0.y - p1.y) * Math.cos(k * Math.PI / 2) + Math.sin(k * Math.PI) * .6; armsUp(santa, 1 - k); }, () => {
+        const q0 = santa.position.clone(), q1 = new V3(H.land.x - H.side * 1.5, H.ry, H.z), d = q0.distanceTo(q1);
+        tween(d / 3, k => { santa.position.lerpVectors(q0, q1, k); animSanta(santa, true, S.elapsed); }, () => {
+          animSanta(santa, false, 0);
+          const seatW = sledG.userData.seat.getWorldPosition(new V3()), r0 = santa.rotation.y;
+          tween(.5, k => { santa.position.lerpVectors(q1, seatW, k); santa.position.y += Math.sin(k * Math.PI) * .6; }, () => {
+            seatSanta(); delivered(H);
+          }, k => k);
+        }, k => k);
+      });
+    });
+  });
+}
+function delivered(H) {
+  H.done = true; S.delivered++; H.g.userData.wmat.color.copy(M.winLit.color);
+  H.ring.visible = H.beam.visible = false;
+  SND.chime(); sparkle(new V3(H.x, H.ry + 1, H.z + 2), 24);
+  updateInfo(); setStatus('とどけたよ！');
+  later(.9, takeoff);
+}
+function takeoff() {
+  const H = S.houses[S.hi]; S.mode = 'takeoff'; SND.bells();
+  const last = S.hi + 1 >= S.houses.length;
+  const p0 = sledG.position.clone(), p1 = new V3(clamp(p0.x, -CFG.xMax, CFG.xMax), CFG.flyY, H.z - 10), y0 = sledG.rotation.y;
+  tween(1.8, k => { sledG.position.lerpVectors(p0, p1, k); sledG.rotation.y = lerp(y0, 0, k); }, () => {
+    if (last) { finale(); return; }
+    S.hi++; S.mode = 'fly'; S.v = CFG.levels[S.level].fast * .6; nextHouse();
+  });
+}
+function finale() {
+  S.mode = 'finale'; setAct(null); showMove(false); setWindUI(); S.windBase = 0; S.wind = 0; SND.wind(0);
+  setStatus('ぜんぶ とどけたよ！ メリークリスマス！'); SND.fanfare(); toast('🎅 ぜんぶ とどけたよ！', 'good', 3);
+  for (const m of DECO_WIN) m.color.copy(M.winLit.color);
+  const p0 = sledG.position.clone(), p1 = p0.clone().add(new V3(0, 30, -90));
+  const n0 = CFG.levels[S.level].snow;
+  tween(6, k => { sledG.position.lerpVectors(p0, p1, k); setSky(clamp((k - .15) / .7, 0, 1)); snowGeo.setDrawRange(0, Math.round(n0 * (1 - k * .85))); }, null, k => k);
+  later(6.5, showResult);
+}
+function setSky(k) {
+  skyMat.uniforms.top.value.copy(NIGHT.top).lerp(MORN.top, k); skyMat.uniforms.bot.value.copy(NIGHT.bot).lerp(MORN.bot, k);
+  scene.fog.color.copy(NIGHT.fog).lerp(MORN.fog, k); hemi.intensity = lerp(NIGHT.hemi, MORN.hemi, k); moonL.intensity = lerp(NIGHT.moon, MORN.moon, k);
+  moonL.color.set('#cfd8ff').lerp(new THREE.Color('#ffe2b8'), k);
+  starMat.opacity = 1 - k; moonMat.opacity = 1 - k * .9; sunMat.opacity = k; sunSp.position.y = -60 + k * 160; S.skyK = k;
+}
+function showResult() {
+  S.phase = 'result'; S.mode = 'done'; S.running = false;
+  const m = S.mistakes, st = m <= CFG.stars[0] ? 3 : m <= CFG.stars[1] ? 2 : 1; S.lastStars = st;
+  const msg = { 3: 'すばらしい！ りっぱな サンタさん だね！', 2: 'よく できました！ みんな よろこんで いるよ', 1: 'さいごまで とどけたね！ つぎは もっと うまく できるよ' }[st];
+  const t = Math.round(S.playT), lv = S.level;
+  const rows = [`<tr><td>とどけた おうち</td><td>${S.delivered} けん</td></tr>`];
+  if (lv > 1) rows.push(`<tr><td>${lv === 3 ? 'とおりすぎ・まちがい' : 'とおりすぎ'}</td><td>${m} かい</td></tr>`);
+  rows.push(`<tr><td>かかった じかん</td><td>${Math.floor(t / 60)} ふん ${t % 60} びょう</td></tr>`);
+  $('resultSheet').innerHTML = `<div class="resTitle">${LVNAME[lv]}　クリア！</div>
+    <div class="resStars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div><div class="resMsg">${msg}</div>
+    <table class="resTable">${rows.join('')}</table>
+    <div class="hFoot"><button class="bigBtn sub" id="resTitle">レベルを えらぶ</button><button class="bigBtn" id="resAgain">もういちど</button>${lv < 3 ? '<button class="bigBtn next" id="resNext">つぎの レベル</button>' : ''}</div>`;
+  $('result').hidden = false; $('hud').hidden = true;
+  $('resAgain').onclick = () => { SND.click(); chooseLevel(lv); };
+  $('resTitle').onclick = () => { SND.click(); toTitle(); };
+  if ($('resNext')) $('resNext').onclick = () => { SND.click(); chooseLevel(lv + 1); };
+}
+
+/* ===================== カメラ ===================== */
+const camLook = new V3();
+function camWant(pos, look) {
+  const H = S.houses[S.hi], p = sledG.position, c = CFG.cam;
+  if (['landing', 'roof', 'enter', 'exit'].includes(S.mode) || (S.mode === 'takeoff' && H)) {
+    const cx = H.x + H.side * .3;
+    pos.set(cx, H.ry + 4.4, H.z + 10.5); look.set(cx, H.ry + .6, H.z);
+    if (S.mode === 'takeoff') { pos.lerp(new V3(p.x, p.y + c.up, p.z + c.back), .5); look.lerp(new V3(p.x, p.y - 1, p.z - c.look), .5); }
+    return true;
+  }
+  if (['fly', 'miss', 'finale'].includes(S.mode) || S.mode === 'title') {
+    pos.set(p.x * .7, p.y + c.up, p.z + c.back); look.set(p.x * .85, p.y - 1.2, p.z - c.look);
+    if (S.mode === 'finale') { const H = S.houses[S.houses.length - 1]; pos.set(0, 20, H.z + 30); look.set(p.x * .5, p.y * .6 + 4, p.z - 40); }
+    return true;
+  }
+  return false;
+}
+const _cp = new V3(), _cl = new V3();
+function camSnap() { if (camWant(_cp, _cl)) { camera.position.copy(_cp); camLook.copy(_cl); camera.lookAt(camLook); } }
+function stepCam(dt) {
+  if (!camWant(_cp, _cl)) return;
+  const k = 1 - Math.exp(-dt * (S.mode === 'finale' ? 1.2 : 3.5));
+  camera.position.lerp(_cp, k); camLook.lerp(_cl, k); camera.lookAt(camLook);
+}
+
+/* ===================== にゅうりょく ===================== */
+function bindHold(id, key) {
+  const b = $(id);
+  const on = e => { e.preventDefault(); SND.init(); S.inp[key] = true; b.classList.add('on'); };
+  const off = () => { S.inp[key] = false; b.classList.remove('on'); };
+  b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off);
+}
+bindHold('btnL', 'l'); bindHold('btnR', 'r');
+$('btnAct').addEventListener('pointerdown', e => { e.preventDefault(); SND.init(); pressAct(); });
+addEventListener('keydown', e => {
+  if (e.repeat) return;
+  if (e.key === 'ArrowLeft') S.inp.l = true; if (e.key === 'ArrowRight') S.inp.r = true;
+  if (e.key === ' ' || e.key === 'Enter') pressAct();
+});
+addEventListener('keyup', e => { if (e.key === 'ArrowLeft') S.inp.l = false; if (e.key === 'ArrowRight') S.inp.r = false; });
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+renderer.domElement.addEventListener('pointerdown', e => {
+  SND.init();
+  if (S.phase !== 'play' || S.paused || S.mode !== 'load' || S.level !== 2) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  scene.updateMatrixWorld(); ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects(BELT.filter(b => b.st === 'belt').map(b => b.hit), false);
+  if (hits.length) tapGift(BELT.find(b => b.hit === hits[0].object));
+});
+document.querySelectorAll('.lvBtn').forEach(b => b.addEventListener('click', () => { SND.init(); SND.click(); chooseLevel(+b.dataset.lv); }));
+$('btnHelp').addEventListener('click', () => { SND.init(); SND.click(); if (S.phase === 'play') showHelp(true); });
+$('btnBgm').addEventListener('click', () => { S.bgmOn = !S.bgmOn; $('btnBgm').textContent = S.bgmOn ? '🎵' : '🔇'; SND.click(); });
+
+/* ===================== まいフレーム ===================== */
+function step(dt) {
+  S.frames++;
+  if (S.phase === 'title') {
+    S.elapsed += dt; const t = S.elapsed * .25;
+    sledG.position.set(Math.sin(t) * 22, 17 + Math.sin(t * 2) * 1.5, -110 + Math.cos(t) * 22); sledG.rotation.set(0, t + Math.PI / 2, -.15);
+    camera.position.set(0, 26, -40); camera.lookAt(0, 12, -110);
+    for (const d of sledG.userData.deer) animDeer(d, S.elapsed, d.position.x, true);
+    S.wind = 0; stepSnow(dt); stepFx(dt);
+    return;
+  }
+  if (S.phase !== 'play' || S.paused) return;
+  S.elapsed += dt; if (S.running) S.playT += dt;
+  stepTimers(dt); stepTweens(dt); stepFx(dt);
+  if (S.running) {
+    if (S.mode === 'load' || S.mode === 'loaded') stepLoad(dt);
+    if (S.mode === 'fly') stepFly(dt);
+    if (S.mode === 'roof') stepRoof(dt);
+  }
+  const flying = ['fly', 'miss', 'takeoff', 'finale', 'landing'].includes(S.mode);
+  for (const d of sledG.userData.deer) animDeer(d, S.elapsed, d.position.x, flying);
+  for (const H of S.houses) if (!H.done) {
+    const s = 1 + Math.sin(S.elapsed * 4) * .08; H.ring.scale.set(s, s, 1);
+    H.beam.rotation.y = S.elapsed * 1.6; H.beam.position.y = H.beam.userData.y0 + Math.sin(S.elapsed * 2.2) * .3;
+  }
+  { const H = S.houses[S.hi]; if (H && H.beam.visible && S.mode === 'fly') { S.twT = (S.twT || 0) - dt; if (S.twT <= 0) { S.twT = .3; sparkle(H.beam.position.clone().add(new V3((Math.random() - .5) * 2, (Math.random() - .5) * 1.5, 0)), 2); } } }
+  if (ROOM.userData.fire) { const f = ROOM.userData.fire, fk = Math.max(.001, S.fireK ?? 1); f.scale.set(fk, fk * (1 + Math.sin(S.elapsed * 13) * .15), fk); ROOM.userData.fireL.intensity = 8 + fk * (17 + Math.sin(S.elapsed * 17) * 4); }
+  if (snow.visible) stepSnow(dt);
+  setWindUI();
+  stepCam(dt);
+  S.fadeK += clamp(S.fadeT - S.fadeK, -(S.fadeSp || 2) * dt, (S.fadeSp || 2) * dt); $('fade').style.opacity = S.fadeK.toFixed(3);
+}
+function resize() {
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+  camera.fov = w / h < 1.1 ? 68 : 55; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200)); resize();
+toTitle();
+
+let last = performance.now(), manual = false;
+function loop(now) {
+  requestAnimationFrame(loop);
+  let dt = (now - last) / 1000; last = now;
+  dt = Math.min(1 / 30, Math.max(0, dt));   // 120Hzでも 30fpsでも おなじ はやさ（1/30で クランプ）
+  if (!manual) step(dt);
+  skyG.position.copy(camera.position);
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(loop);
+
+/* ===================== テスト用フック =====================
+   ソリは sledG.position（z が へると まえへ すすむ）。いえは S.houses[i]（land＝おりる わっか、chim＝えんとつ、side＝ソリの むき）。
+   S.mode：load → loaded → fly →（miss）→ landing → roof → enter → room → exit → takeoff → … → finale → done
+   やねの うえの サンタさんは S.santaX（いちは まいフレーム S.santaX から きめる）。 */
+window.__game = {
+  CFG, S, scene, camera, sledG, santa,
+  get frames() { return S.frames; }, get elapsed() { return S.elapsed; },
+  api: {
+    choose(lv) { chooseLevel(lv); },
+    begin() { showHelp(false); },
+    help(open) { showHelp(open); },
+    tick(n = 1, dt = 1 / 60) { manual = true; for (let i = 0; i < n; i++) step(dt); manual = false; },
+    hold(dir, on) { S.inp[dir === 'left' || dir === 'l' ? 'l' : 'r'] = !!on; },
+    press() { return pressAct(); },
+    tapGift() { const b = BELT.filter(b => b.st === 'belt').sort((a, b) => b.o.position.x - a.o.position.x)[0]; return tapGift(b); },
+    pick(key) { return pickWish(key); },
+    wish() { const H = S.letters[S.li]; return H && H.wish.key; },
+    state() {
+      const H = S.houses[S.hi], p = sledG.position;
+      return { phase: S.phase, level: S.level, mode: S.mode, paused: S.paused, running: S.running, hi: S.hi, houses: S.houses.length, delivered: S.delivered,
+        mistakes: S.mistakes, stars: S.lastStars, sled: [p.x, p.y, p.z], landX: H && H.land.x, chimX: H && H.chim.x, dz: H && p.z - H.z,
+        act: { ...S.act }, wind: S.wind, santaX: S.santaX, loaded: S.loaded, need: S.need, li: S.li, letters: S.letters.length, status: $('status').textContent };
+    },
+  },
+};
+</script>
+</body>
+</html>
