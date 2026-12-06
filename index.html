@@ -58,19 +58,6 @@ rt{font-size:.5em;font-weight:400}
 .glow{border-color:#ffe066!important;animation:glow 1s ease-in-out infinite}
 @keyframes glow{0%,100%{box-shadow:0 6px 0 rgba(0,0,0,.35),0 0 0 0 rgba(255,214,80,0)}50%{box-shadow:0 6px 0 rgba(0,0,0,.35),0 0 32px 12px rgba(255,214,80,.95)}}
 
-/* てがみ（ちょいムズの つみこみ） */
-#letter{position:absolute;left:50%;top:calc(88px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(700px,92vw);background:#fffaf0;color:#3a2a1a;border-radius:16px;
-  padding:14px 22px 16px;box-shadow:0 8px 24px rgba(0,0,0,.45);border:3px solid #d9b87a}
-#letter .lh{font-size:18px;color:#9a6b2e;display:flex;justify-content:space-between}
-#letter .lb{font-size:27px;font-weight:700;line-height:1.7;margin:4px 0 10px}
-#letter .lb .chip{width:28px;height:28px;vertical-align:-5px}
-#choices{display:flex;gap:12px;justify-content:center}
-.ch{width:128px;height:120px;border-radius:18px;border:4px solid #c9a868;background:#fff;color:#3a2a1a;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;font-weight:700;padding:0}
-.ch .em{font-size:54px;line-height:1.1}
-.ch.bad{background:#ffd9d4;border-color:#e0533f;animation:shake .4s}
-.ch.glow{border-color:#f2b400!important}
-@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-
 #toast{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);z-index:4;padding:14px 26px;font-size:28px;font-weight:700;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;max-width:86vw;line-height:1.5}
 #toast.show{opacity:1}
 #toast.bad{border-color:#ffb3a8;color:#ffe3de}
@@ -119,13 +106,11 @@ rt{font-size:.5em;font-weight:400}
 @media (max-height:700px){
   .ctl{width:100px;height:100px;font-size:44px}
   #btnAct{height:90px;font-size:30px;min-width:220px}
-  .ch{width:110px;height:104px}.ch .em{font-size:46px}
-  #letter .lb{font-size:24px}
 }
 </style>
 </head>
 <body>
-<!-- build: 2026-12-07b -->
+<!-- build: 2026-12-07c -->
 <div id="stage"></div>
 <div id="fade"></div>
 
@@ -140,11 +125,6 @@ rt{font-size:.5em;font-weight:400}
   <button id="btnL" class="ctl" aria-label="ひだり" hidden>◀</button>
   <button id="btnR" class="ctl" aria-label="みぎ" hidden>▶</button>
   <button id="btnAct" hidden></button>
-  <div id="letter" hidden>
-    <div class="lh"><span>✉️ サンタさんへ</span><span id="letterNo"></span></div>
-    <div class="lb" id="letterBody"></div>
-    <div id="choices"></div>
-  </div>
 </div>
 <div id="toast" class="panel"></div>
 <div id="ver"></div>
@@ -155,8 +135,8 @@ rt{font-size:.5em;font-weight:400}
     <div class="tSub">トナカイの ソリで、よるの まちに プレゼントを とどけよう。<br>レベルを えらんでね。</div>
     <div class="lvBtns">
       <button class="lvBtn lv1" data-lv="1"><span class="big">🛷</span><span class="nm"><small>レベル 1</small><b>かんたん</b></span><span class="ds">ソリは じどうで おうちの うえへ。ひかる ボタンを おして、えんとつから プレゼントを とどけよう。</span></button>
-      <button class="lvBtn lv2" data-lv="2"><span class="big">🎁</span><span class="nm"><small>レベル 2</small><b>ふつう</b></span><span class="ds">こうじょうで プレゼントを つんでから しゅっぱつ。ソリを うごかして、やねの わっかに おりよう。</span></button>
-      <button class="lvBtn lv3" data-lv="3"><span class="big">✉️</span><span class="nm"><small>レベル 3</small><b>ちょいムズ</b></span><span class="ds">こどもの おてがみを よんで、ほしい ものを つもう。かぜに ながされないように きをつけて！</span></button>
+      <button class="lvBtn lv2" data-lv="2"><span class="big">🎁</span><span class="nm"><small>レベル 2</small><b>ふつう</b></span><span class="ds">こびとから プレゼントを うけとって しゅっぱつ。ソリを うごかして、やねの わっかに おりよう。</span></button>
+      <button class="lvBtn lv3" data-lv="3"><span class="big">🌬️</span><span class="nm"><small>レベル 3</small><b>ちょいムズ</b></span><span class="ds">こびとたちが うごきまわるよ。そらでは かぜに ながされないように きをつけて！</span></button>
     </div>
   </div>
 </div>
@@ -177,13 +157,14 @@ import * as THREE from 'three';
 
 /* ===================== 調整値 ===================== */
 const CFG = {
-  version: 'v2026-12-07b',
+  version: 'v2026-12-07c',
   levels: {
     // houses＝とどける いえの かず、xs＝いえの よこの いち（m）、wind＝かぜの つよさ（m/秒）の はんい、snow＝ゆきの つぶの かず
+    // elfMove＝つみこみで こびとが よこに うごく はばの はんぶん（m）
     // fast＝ふつうの はやさ、slow＝いえの ちかくの はやさ（m/秒）、tol＝わっかと ソリの ずれが これより ちいさいと おりられる（m）
-    1: { name: 'かんたん',   houses: 4, xs: [-3, 3, -2, 3],      auto: true,  wind: [0, 0],     snow: 700,  fast: 10, slow: 3,   tol: 99,  load: null,     arrowHint: false },
-    2: { name: 'ふつう',     houses: 5, xs: [-5, 4, -3, 5, -1],  auto: false, wind: [0, 0],     snow: 1400, fast: 10, slow: 3.2, tol: 1.6, load: 'belt',   arrowHint: true },
-    3: { name: 'ちょいムズ', houses: 5, xs: [-6, 5, -4, 6, -2],  auto: false, wind: [1.3, 2.2], snow: 2000, fast: 11, slow: 4.2, tol: 1.3, load: 'letter', arrowHint: false },
+    1: { name: 'かんたん',   houses: 4, xs: [-3, 3, -2, 3],      auto: true,  wind: [0, 0],     snow: 700,  fast: 10, slow: 3,   tol: 99,  load: false, elfMove: 0,  arrowHint: false },
+    2: { name: 'ふつう',     houses: 5, xs: [-5, 4, -3, 5, -1],  auto: false, wind: [0, 0],     snow: 1400, fast: 10, slow: 3.2, tol: 1.6, load: true, elfMove: 0,   arrowHint: true },
+    3: { name: 'ちょいムズ', houses: 5, xs: [-6, 5, -4, 6, -2],  auto: false, wind: [1.3, 2.2], snow: 2000, fast: 11, slow: 4.2, tol: 1.3, load: true, elfMove: .7,  arrowHint: false },
   },
   firstZ: -70, spacing: 62,      // さいしょの いえの z と、いえと いえの あいだ（m）
   startZ: 20,                    // ソリの スタート z
@@ -200,7 +181,6 @@ const CFG = {
   landOff: 1.6, chimOff: 2.8,    // いえの まんなかから ソリ／えんとつ までの よこの きょり
   chimStop: 1.2,                 // サンタさんが とまる ばしょ（えんとつの まんなかから。えんとつに めりこまない）
   stars: [0, 2],                 // まちがい 0回で ★3、2回まで ★2
-  belt: { speed: 1.4, every: 1.5 },     // ベルトの はやさ（m/秒）と、プレゼントが でてくる かんかく（秒）
   snowWind: 2.0, snowFall: 2.2,  // ゆきが かぜで よこに ながれる わりあい、おちる はやさ
   bgm: { tempo: 150, vol: 0.32 },
   cam: { back: 11, up: 5, look: 10 },
@@ -212,15 +192,6 @@ const ROOFS = [
   { key: 'yellow', name: 'きいろい',   color: '#e8b923' },
   { key: 'purple', name: 'むらさきの', color: '#8a4fc9' },
 ];
-const WISHES = [
-  { key: 'bear',  em: '🧸', name: 'くまの ぬいぐるみ', short: 'くま' },
-  { key: 'ball',  em: '⚽', name: 'サッカーボール',     short: 'ボール' },
-  { key: 'book',  em: '📚', name: 'えほん',             short: 'えほん' },
-  { key: 'car',   em: '🚗', name: 'くるまの おもちゃ',  short: 'くるま' },
-  { key: 'robot', em: '🤖', name: 'ロボット',           short: 'ロボット' },
-  { key: 'piano', em: '🎹', name: 'ピアノ',             short: 'ピアノ' },
-];
-const KIDS = ['ゆうくん', 'はなちゃん', 'そうたくん', 'みおちゃん', 'けんくん', 'りこちゃん'];
 const GIFT_COLORS = ['#e8473c', '#3f8fe0', '#2f9e5b', '#f2b400', '#9b59d0', '#ff7fb0'];
 
 /* ===================== iPad 対策 ===================== */
@@ -253,7 +224,7 @@ const S = {
   houses: [], hi: 0, delivered: 0, mistakes: 0, timers: [],
   sled: new V3(), v: 0, vx: 0, yaw: 0, wind: 0, windBase: 0,
   act: { kind: null, ready: false }, fadeK: 0, fadeT: 0,
-  santaX: 0, walking: 0, loaded: 0, need: 0, letters: [], li: 0, wrongNow: false,
+  santaX: 0, walking: 0, loaded: 0, need: 0, 
 };
 
 /* ===================== 音（Web Audio） ===================== */
@@ -617,7 +588,7 @@ const cursorMat = new THREE.MeshBasicMaterial({ color: '#58b8ff', transparent: t
 const cursor = mesh(new THREE.RingGeometry(.55, .85, 28), cursorMat); cursor.rotation.x = -Math.PI / 2; cursor.visible = false; scene.add(cursor);
 function buildRoute(lv) {
   for (const c of [...ROUTE.children]) ROUTE.remove(c);
-  const L = CFG.levels[lv], roofs = shuffle(ROOFS.slice()), wishes = shuffle(WISHES.slice()), kids = shuffle(KIDS.slice());
+  const L = CFG.levels[lv], roofs = shuffle(ROOFS.slice());
   S.houses = [];
   for (let i = 0; i < L.houses; i++) {
     const x = L.xs[i], z = CFG.firstZ - i * CFG.spacing, side = (i % 2 ? -1 : 1) * (x > 0 ? -1 : 1);
@@ -631,7 +602,7 @@ function buildRoute(lv) {
     const hole = at(box(1.25, .02, 1.25, M.hole), chim.x, ry + 1.92, z); ROUTE.add(hole);
     const ring = mesh(new THREE.TorusGeometry(1.0, .12, 8, 32), ringMat); ring.rotation.x = Math.PI / 2; at(ring, land.x, ry + .25, z); ROUTE.add(ring);
     const beam = mesh(starMarkGeo, starMarkMat); beam.scale.setScalar(1.3); at(beam, land.x, ry + 4.2, z); beam.userData.y0 = ry + 4.2; ROUTE.add(beam);   // わっかの うえで まわる ほし（めじるし）
-    S.houses.push({ i, x, z, side, ry, land, chim, g: h, ring, beam, roof: rf, wish: wishes[i % wishes.length], kid: kids[i % kids.length], done: false, wind: 0 });
+    S.houses.push({ i, x, z, side, ry, land, chim, g: h, ring, beam, roof: rf, done: false, wind: 0 });
   }
   if (L.wind[1] > 0) for (const H of S.houses) H.wind = (Math.random() < .5 ? -1 : 1) * (L.wind[0] + Math.random() * (L.wind[1] - L.wind[0]));
 }
@@ -644,8 +615,6 @@ function seatSanta() { sledG.userData.seat.add(santa); santa.position.set(0, 0, 
 /* ===================== こうじょう（つみこみ） ===================== */
 const WS = new V3(600, 0, 0);
 const SHOP = new THREE.Group(); at(SHOP, WS.x, WS.y, WS.z); scene.add(SHOP);
-const beltTex = canvasTex(128, 32, (g) => { g.fillStyle = '#3a3a44'; g.fillRect(0, 0, 128, 32); g.fillStyle = '#55555f'; for (let i = 0; i < 8; i++) g.fillRect(i * 16, 0, 6, 32); });
-beltTex.wrapS = THREE.RepeatWrapping; beltTex.repeat.set(6, 1);
 const ELVES = [];
 {
   const floor = mesh(new THREE.PlaneGeometry(16, 14), mat('#a0703f')); floor.rotation.x = -Math.PI / 2; SHOP.add(floor);
@@ -663,12 +632,6 @@ const ELVES = [];
   // まど と ガーランド
   const win = at(box(2.6, 1.8, .1, mat('#22305e', { x: { emissive: new THREE.Color('#1a2550') } })), 5.2, 3.8, -4.3); SHOP.add(win);
   for (let i = 0; i < 14; i++) SHOP.add(at(sph(.12, mat(GIFT_COLORS[i % 6], { x: { emissive: new THREE.Color(GIFT_COLORS[i % 6]), emissiveIntensity: .6 } }), 8), -7 + i * 1.08, 5.9 - Math.sin(i / 13 * Math.PI) * .5, -4.2));
-  // ベルト
-  const belt = at(box(7.2, .2, 1.3, mat('#ffffff', { x: { map: beltTex } })), -1.4, .95, 0); SHOP.add(belt);
-  SHOP.add(at(box(7.4, .9, 1.1, mat('#5d6b7a', { m: .3 })), -1.4, .42, 0));
-  for (const z of [-.7, .7]) SHOP.add(at(box(7.4, .14, .08, M.gold), -1.4, 1.1, z));
-  // こびと
-  [['#2f9e5b', -3.6], ['#3f8fe0', -.4]].forEach(([c, x]) => { SHOP.add(at(box(1.0, .6, .8, M.brown), x, .3, -1.5)); const e = at(makeElf(c), x, .6, -1.5); e.userData.y0 = .6; SHOP.add(e); ELVES.push(e); });
   const pl = new THREE.PointLight('#ffcf8a', 30, 18, 1.2); at(pl, 0, 5, 3); SHOP.add(pl);
 }
 const SLED_WS = new V3(WS.x + 3.9, 0, WS.z - .3);
@@ -764,12 +727,9 @@ function updateInfo() {
   $('infoLv').textContent = LVNAME[S.level] || '';
   let h = '';
   if (S.mode === 'load') {
-    if (S.level === 2) h = `🎁 つんだ ${S.loaded} / ${S.need}`;
-    if (S.level === 3) h = `✉️ てがみ ${Math.min(S.li + 1, S.letters.length)} / ${S.letters.length}`;
+    h = `🎁 うけとった ${S.loaded} / ${S.need}`;
   } else {
     h = `🏠 とどけた ${S.delivered} / ${S.houses.length}`;
-    const H = S.houses[S.hi];
-    if (S.level === 3 && H && !H.done) h += `<br>つぎ ${chipOf(H)}${H.wish.em}`;
   }
   $('infoProg').innerHTML = h;
 }
@@ -799,10 +759,10 @@ const MINI = (t) => `<span class="mini">${t}</span>`, ARW = (t) => `<span class=
 const HELP = {
   1: { title: 'レベル1　かんたん', lead: 'ソリは じどうで おうちの うえまで とんで いくよ。<b>ひかる ボタン</b>を じゅんばんに おしてね。おうちは 4けん。',
     steps: [['🛷🏠', '<b>とまるのを まつ</b>', 'ソリが おうちの うえで とまるよ'], ['⬇️', MINI('おりる'), 'やねに おりる'], ['🚶', MINI('えんとつへ'), 'サンタさんが あるいて いく'], ['🎁', MINI('はいる'), 'えんとつから はいって プレゼントを おく']] },
-  2: { title: 'レベル2　ふつう', lead: 'まず こうじょうで プレゼントを つむよ。それから ソリを うごかして、やねの <b style="color:#c99a00">きいろい わっか</b>に おりよう。おうちは 5けん。',
-    steps: [['🎁👆', '<b>プレゼントを つむ</b>', 'ながれて くる プレゼントを タップ。おうちの かずだけ（5こ）'], [ARW('◀') + ' ' + ARW('▶'), '<b>ソリを うごかす</b>', 'あおい まるを きいろい わっかに あわせる'], ['⬇️', MINI('おりる'), 'わっかの うえで ボタンが ひかったら おす'], [ARW('◀') + ' ' + ARW('▶') + ' 🎁', '<b>えんとつへ</b>', 'あるいて いって ' + MINI('はいる')]] },
-  3: { title: 'レベル3　ちょいムズ', lead: 'こどもの おてがみを よんで、ほしい ものを つもう。そらでは <b>かぜ</b>が ふくよ。ゆきの ながれと ふきながしを みてね。',
-    steps: [['✉️👆', '<b>おてがみ</b>', 'ほしい ものを えらんで つむ'], [ARW('◀') + ' ' + ARW('▶'), '<b>かぜに まけない</b>', 'ながされる ほうと はんたいに うごかす'], ['⬇️', MINI('おりる'), 'わっかの うえで おす'], [ARW('◀') + ' ' + ARW('▶') + ' 🎁', '<b>えんとつへ</b>', 'あるいて いって ' + MINI('はいる')]] },
+  2: { title: 'レベル2　ふつう', lead: 'まず こびとから プレゼントを うけとるよ。それから ソリを うごかして、やねの <b style="color:#c99a00">きいろい わっか</b>に おりよう。おうちは 5けん。',
+    steps: [['🧝🎁👆', '<b>うけとる</b>', 'こびとが もって いる プレゼントを タップ（5こ）'], [ARW('◀') + ' ' + ARW('▶'), '<b>ソリを うごかす</b>', 'あおい まるを きいろい わっかに あわせる'], ['⬇️', MINI('おりる'), 'わっかの うえで ボタンが ひかったら おす'], [ARW('◀') + ' ' + ARW('▶') + ' 🎁', '<b>えんとつへ</b>', 'あるいて いって ' + MINI('はいる')]] },
+  3: { title: 'レベル3　ちょいムズ', lead: 'こびとたちが うごきまわるよ。よく みて プレゼントを うけとろう。そらでは <b>かぜ</b>が ふくよ。ゆきの ながれと ふきながしを みてね。',
+    steps: [['🧝🎁👆', '<b>うけとる</b>', 'うごいて いる こびとの プレゼントを タップ（5こ）'], [ARW('◀') + ' ' + ARW('▶'), '<b>かぜに まけない</b>', 'ながされる ほうと はんたいに うごかす'], ['⬇️', MINI('おりる'), 'わっかの うえで おす'], [ARW('◀') + ' ' + ARW('▶') + ' 🎁', '<b>えんとつへ</b>', 'あるいて いって ' + MINI('はいる')]] },
 };
 function showHelp(open) {
   if (!open) {
@@ -826,11 +786,11 @@ function showHelp(open) {
 function resetLevel() {
   S.timers = []; TW.length = 0;
   for (const f of FX) scene.remove(f.s); FX.length = 0;
-  for (const g of BELT) SHOP.remove(g.o); BELT.length = 0;
+  for (const g of ELVES) SHOP.remove(g.e); ELVES.length = 0;
   for (const c of [...roomGifts.children]) roomGifts.remove(c);
-  S.hi = 0; S.delivered = 0; S.mistakes = 0; S.playT = 0; S.busy = false; S.running = false; S.loaded = 0; S.li = 0; S.letters = []; S.wind = 0; S.walking = 0;
+  S.hi = 0; S.delivered = 0; S.mistakes = 0; S.playT = 0; S.busy = false; S.running = false; S.loaded = 0; S.wind = 0; S.walking = 0;
   S.fadeK = S.fadeT = 0; $('fade').style.opacity = 0;
-  setAct(null); showMove(false); $('letter').hidden = true; cursor.visible = false;
+  setAct(null); showMove(false); cursor.visible = false;
   seatSanta(); sledG.rotation.set(0, 0, 0); sledG.scale.setScalar(1);
   setSky(0); for (const m of DECO_WIN) m.color.copy(M.winDark.color);
   SND.wind(0);
@@ -857,80 +817,47 @@ function startLevel() {
 }
 
 /* ---------- つみこみ ---------- */
-const BELT = [];
+// こびとが プレゼントを もって ならんで いる。タップすると ソリの ふくろに なげて くれる
 function setupLoad() {
   S.mode = 'load'; snow.visible = false;
   sledG.position.copy(SLED_WS); sledG.rotation.set(0, 0, 0);
-  sledG.userData.sack.scale.setScalar(S.level === 2 ? .45 : .5);
+  sledG.userData.sack.scale.setScalar(.45);
   camera.position.set(WS.x + .3, 2.7, WS.z + 7.4); camera.lookAt(WS.x + .5, 1.35, WS.z - .6);
-  if (S.level === 2) { S.need = S.houses.length; S.loaded = 0; setStatus('ながれて くる プレゼントを タップして つもう'); }
-  else {
-    S.letters = S.houses.map(H => H); S.li = 0;
-    setStatus('おてがみを よんで、ほしい ものを えらぼう');
+  S.need = S.houses.length; S.loaded = 0;
+  const cols = ['#2f9e5b', '#3f8fe0', '#e0762b', '#9b59d0', '#d6372c'];
+  for (let i = 0; i < S.need; i++) {
+    const x = -4.2 + i * 1.5, z = -.4 + (i % 2) * .5;
+    const e = at(makeElf(cols[i % 5]), x, 0, z); e.scale.setScalar(1.3); SHOP.add(e);
+    const gift = at(makeGift(GIFT_COLORS[i % 6], .42), 0, .5, .32); e.add(gift);
+    for (const a of e.userData.arms) a.rotation.x = -1.3;
+    const hit = mesh(new THREE.BoxGeometry(1.1, 1.8, 1.2), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = .8; e.add(hit);
+    ELVES.push({ e, gift, hit, x, ph: i * 1.7, st: 'hold' });
   }
+  setStatus('こびとの プレゼントを タップして うけとろう');
 }
-function startLoad() {
-  S.beltT = .2;
-  if (S.level === 3) showLetter();
-}
-function spawnBelt() {
-  const col = GIFT_COLORS[(Math.random() * 6) | 0], sz = .55 + Math.random() * .15;
-  const o = makeGift(col, sz); at(o, -4.9, 1.05, 0); SHOP.add(o);
-  const hit = mesh(new THREE.BoxGeometry(1.0, 1.0, 1.3), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = .4; o.add(hit);
-  BELT.push({ o, hit, st: 'belt' });
-}
+function startLoad() {}
 function stepLoad(dt) {
-  ELVES.forEach((e, i) => { e.userData.arms[1].rotation.z = .4 + Math.abs(Math.sin(S.elapsed * 3 + i)) * 1.6; e.position.y = e.userData.y0 + Math.abs(Math.sin(S.elapsed * 3 + i)) * .08; });
-  for (const d of sledG.userData.deer) animDeer(d, S.elapsed, d.position.x, false);
-  if (S.level !== 2) return;
-  beltTex.offset.x -= CFG.belt.speed * dt / 7.2 * 6;
-  if (S.loaded < S.need) { S.beltT -= dt; if (S.beltT <= 0) { S.beltT = CFG.belt.every; spawnBelt(); } }
-  for (let i = BELT.length - 1; i >= 0; i--) {
-    const b = BELT[i]; if (b.st !== 'belt') continue;
-    b.o.position.x += CFG.belt.speed * dt;
-    if (b.o.position.x > 2.1) { b.st = 'off'; const o = b.o; tween(.5, k => { o.position.x = 2.1 + k * .6; o.position.y = 1.05 - k * 1.2; o.scale.setScalar(1 - k); }, () => { SHOP.remove(o); BELT.splice(BELT.indexOf(b), 1); }); }
+  const mv = CFG.levels[S.level].elfMove;
+  for (const E of ELVES) {
+    const t = S.elapsed + E.ph, e = E.e;
+    if (mv) e.position.x = E.x + Math.sin(S.elapsed * 1.3) * mv;   // みんな おなじ むきに うごく（かさならない）
+    if (E.st === 'hold') { e.position.y = Math.abs(Math.sin(t * 3)) * .06; e.rotation.y = mv ? Math.cos(S.elapsed * 1.3) * .4 : 0; }
+    else { e.position.y = Math.abs(Math.sin(t * 6)) * .18; e.rotation.y = 0; e.userData.arms[0].rotation.z = -(1.6 + Math.sin(t * 8) * .6); e.userData.arms[1].rotation.z = 1.6 + Math.sin(t * 8 + 1) * .6; }
   }
+  for (const d of sledG.userData.deer) animDeer(d, S.elapsed, d.position.x, false);
 }
-function tapGift(b) {
-  if (!b || b.st !== 'belt' || S.loaded >= S.need) return false;
-  b.st = 'fly'; S.loaded++; SND.pick(); updateInfo();
-  const o = b.o, p0 = o.position.clone(), p1 = sledG.userData.sack.getWorldPosition(new V3()).sub(WS).add(new V3(0, 1.0, 0));
+function tapGift(E) {
+  if (!E || E.st !== 'hold' || S.loaded >= S.need || S.mode !== 'load') return false;
+  E.st = 'done'; S.loaded++; SND.pick(); updateInfo();
+  const o = E.gift; SHOP.attach(o);
+  for (const a of E.e.userData.arms) a.rotation.x = 0;
+  const p0 = o.position.clone(), p1 = sledG.userData.sack.getWorldPosition(new V3()).sub(WS).add(new V3(0, 1.0, 0));
   const sk = sledG.userData.sack, s0 = sk.scale.x, n = S.loaded;
-  tween(.7, k => { o.position.lerpVectors(p0, p1, k); o.position.y += Math.sin(k * Math.PI) * 1.6; o.scale.setScalar(1 - k * .6); }, () => {
-    SHOP.remove(o); BELT.splice(BELT.indexOf(b), 1); SND.pop();
+  tween(.8, k => { o.position.lerpVectors(p0, p1, k); o.position.y += Math.sin(k * Math.PI) * 2.0; o.rotation.z = k * 6; o.scale.setScalar(1.3 * (1 - k * .5)); }, () => {
+    SHOP.remove(o); SND.pop();
     tween(.25, k => sk.scale.setScalar(lerp(s0, .45 + .55 * n / S.need, k)));
     sparkle(p1.clone().add(WS), 8);
     if (n >= S.need) loadDone();
-  }, k => k);
-  return true;
-}
-function showLetter() {
-  const H = S.letters[S.li]; S.wrongNow = false;
-  $('letter').hidden = false;
-  $('letterNo').textContent = `${S.li + 1} / ${S.letters.length}`;
-  $('letterBody').innerHTML = `${chipOf(H)}${H.roof.name} やねの おうちの ${H.kid}です。<br>${H.wish.em} <u>${H.wish.name}</u>が ほしいです。`;
-  const opts = shuffle([H.wish, ...shuffle(WISHES.filter(w => w !== H.wish)).slice(0, 3)]);
-  $('choices').innerHTML = opts.map(w => `<button class="ch" data-k="${w.key}"><span class="em">${w.em}</span>${w.short}</button>`).join('');
-  $('choices').querySelectorAll('.ch').forEach(b => b.addEventListener('pointerdown', () => { SND.init(); pickWish(b.dataset.k); }));
-  updateInfo();
-}
-function pickWish(key) {
-  if (S.mode !== 'load' || S.level !== 3 || S.paused || S.busy) return false;
-  const H = S.letters[S.li]; const btn = $('choices').querySelector(`[data-k="${key}"]`);
-  if (key !== H.wish.key) {
-    S.mistakes++; SND.bad(); if (btn) { btn.classList.remove('bad'); void btn.offsetWidth; btn.classList.add('bad'); }
-    toast('おてがみを もういちど よんでね', 'bad', 1.6);
-    const ok = $('choices').querySelector(`[data-k="${H.wish.key}"]`); if (ok) ok.classList.add('glow');
-    return false;
-  }
-  S.busy = true; SND.pick();
-  const o = makeGift(H.roof.color, .6); at(o, 0, 1.05, 0); SHOP.add(o);
-  const p0 = o.position.clone(), p1 = sledG.userData.sack.getWorldPosition(new V3()).sub(WS).add(new V3(0, 1.0, 0)), sk = sledG.userData.sack, n = S.li + 1;
-  tween(.8, k => { o.position.lerpVectors(p0, p1, k); o.position.y += Math.sin(k * Math.PI) * 1.8; o.scale.setScalar(1 - k * .6); }, () => {
-    SHOP.remove(o); SND.pop(); sparkle(p1.clone().add(WS), 8);
-    tween(.25, k => sk.scale.setScalar(.5 + .5 * n / S.letters.length));
-    S.li++; S.busy = false;
-    if (S.li >= S.letters.length) { $('letter').hidden = true; loadDone(); } else showLetter();
   }, k => k);
   return true;
 }
@@ -956,7 +883,7 @@ function nextHouse(first) {
   const H = S.houses[S.hi]; S.windBase = H.wind;
   const L = CFG.levels[S.level];
   showMove(!L.auto); setAct(L.auto ? null : 'land', false);
-  setStatus(L.auto ? 'つぎの おうちへ とんで いくよ' : (S.level === 3 ? `${H.roof.name} やねの おうちの わっかに おりよう` : 'やねの きいろい わっかに あわせよう'));
+  setStatus(L.auto ? 'つぎの おうちへ とんで いくよ' : 'やねの きいろい わっかに あわせよう');
   updateInfo(); setWindUI();
 }
 function stepFly(dt) {
@@ -1162,7 +1089,7 @@ function showResult() {
   const msg = { 3: 'すばらしい！ りっぱな サンタさん だね！', 2: 'よく できました！ みんな よろこんで いるよ', 1: 'さいごまで とどけたね！ つぎは もっと うまく できるよ' }[st];
   const t = Math.round(S.playT), lv = S.level;
   const rows = [`<tr><td>とどけた おうち</td><td>${S.delivered} けん</td></tr>`];
-  if (lv > 1) rows.push(`<tr><td>${lv === 3 ? 'とおりすぎ・まちがい' : 'とおりすぎ'}</td><td>${m} かい</td></tr>`);
+  if (lv > 1) rows.push(`<tr><td>とおりすぎ</td><td>${m} かい</td></tr>`);
   rows.push(`<tr><td>かかった じかん</td><td>${Math.floor(t / 60)} ふん ${t % 60} びょう</td></tr>`);
   $('resultSheet').innerHTML = `<div class="resTitle">${LVNAME[lv]}　クリア！</div>
     <div class="resStars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div><div class="resMsg">${msg}</div>
@@ -1217,12 +1144,12 @@ addEventListener('keyup', e => { if (e.key === 'ArrowLeft') S.inp.l = false; if 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 renderer.domElement.addEventListener('pointerdown', e => {
   SND.init();
-  if (S.phase !== 'play' || S.paused || S.mode !== 'load' || S.level !== 2) return;
+  if (S.phase !== 'play' || S.paused || S.mode !== 'load') return;
   const r = renderer.domElement.getBoundingClientRect();
   ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   scene.updateMatrixWorld(); ray.setFromCamera(ndc, camera);
-  const hits = ray.intersectObjects(BELT.filter(b => b.st === 'belt').map(b => b.hit), false);
-  if (hits.length) tapGift(BELT.find(b => b.hit === hits[0].object));
+  const hits = ray.intersectObjects(ELVES.filter(E => E.st === 'hold').map(E => E.hit), false);
+  if (hits.length) tapGift(ELVES.find(E => E.hit === hits[0].object));
 });
 document.querySelectorAll('.lvBtn').forEach(b => b.addEventListener('click', () => { SND.init(); SND.click(); chooseLevel(+b.dataset.lv); }));
 $('btnHelp').addEventListener('click', () => { SND.init(); SND.click(); if (S.phase === 'play') showHelp(true); });
@@ -1292,14 +1219,12 @@ window.__game = {
     tick(n = 1, dt = 1 / 60) { manual = true; for (let i = 0; i < n; i++) step(dt); manual = false; },
     hold(dir, on) { S.inp[dir === 'left' || dir === 'l' ? 'l' : 'r'] = !!on; },
     press() { return pressAct(); },
-    tapGift() { const b = BELT.filter(b => b.st === 'belt').sort((a, b) => b.o.position.x - a.o.position.x)[0]; return tapGift(b); },
-    pick(key) { return pickWish(key); },
-    wish() { const H = S.letters[S.li]; return H && H.wish.key; },
+    tapGift(i) { const E = i == null ? ELVES.find(E => E.st === 'hold') : ELVES[i]; return tapGift(E); },
     state() {
       const H = S.houses[S.hi], p = sledG.position;
       return { phase: S.phase, level: S.level, mode: S.mode, paused: S.paused, running: S.running, hi: S.hi, houses: S.houses.length, delivered: S.delivered,
         mistakes: S.mistakes, stars: S.lastStars, sled: [p.x, p.y, p.z], landX: H && H.land.x, chimX: H && H.chim.x, dz: H && p.z - H.z,
-        act: { ...S.act }, wind: S.wind, santaX: S.santaX, loaded: S.loaded, need: S.need, li: S.li, letters: S.letters.length, status: $('status').textContent };
+        act: { ...S.act }, wind: S.wind, santaX: S.santaX, loaded: S.loaded, need: S.need, status: $('status').textContent };
     },
   },
 };
