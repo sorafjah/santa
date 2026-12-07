@@ -142,7 +142,7 @@ rt{font-size:.5em;font-weight:400}
 </style>
 </head>
 <body>
-<!-- build: 2026-12-07d -->
+<!-- build: 2026-12-07e -->
 <div id="stage"></div>
 <div id="fade"></div>
 
@@ -190,14 +190,14 @@ import * as THREE from 'three';
 
 /* ===================== 調整値 ===================== */
 const CFG = {
-  version: 'v2026-12-07d',
+  version: 'v2026-12-07e',
   levels: {
     // houses＝とどける いえの かず、xs＝いえの よこの いち（m）、wind＝かぜの つよさ（m/秒）の はんい、snow＝ゆきの つぶの かず
     // elfMove＝つみこみで こびとが よこに うごく はばの はんぶん（m）
     // fast＝ふつうの はやさ、slow＝いえの ちかくの はやさ（m/秒）、tol＝わっかと ソリの ずれが これより ちいさいと おりられる（m）
     1: { name: 'かんたん',   houses: 4, xs: [-3, 3, -2, 3],      auto: true,  wind: [0, 0],     snow: 700,  fast: 10, slow: 3,   tol: 99,  load: false, elfMove: 0,  arrowHint: false },
     2: { name: 'ふつう',     houses: 5, xs: [-5, 4, -3, 5, -1],  auto: false, wind: [0, 0],     snow: 1400, fast: 10, slow: 3.2, tol: 1.6, load: true, elfMove: 0,   arrowHint: true },
-    3: { name: 'ちょいムズ', houses: 5, xs: [-6, 5, -4, 6, -2],  auto: false, wind: [1.3, 2.2], snow: 2000, fast: 11, slow: 4.2, tol: 1.3, load: true, elfMove: .7,  arrowHint: false },
+    3: { name: 'ちょいムズ', houses: 5, xs: [-6, 5, -4, 6, -2],  auto: false, wind: [1.3, 2.2], snow: 2000, fast: 11, slow: 4.2, tol: 1.3, load: true, elfMove: .5,  arrowHint: false },
   },
   firstZ: -70, spacing: 62,      // さいしょの いえの z と、いえと いえの あいだ（m）
   startZ: 20,                    // ソリの スタート z
@@ -653,7 +653,7 @@ const WS = new V3(600, 0, 0);
 const SHOP = new THREE.Group(); at(SHOP, WS.x, WS.y, WS.z); scene.add(SHOP);
 const ELVES = [];
 {
-  const floor = mesh(new THREE.PlaneGeometry(16, 14), mat('#a0703f')); floor.rotation.x = -Math.PI / 2; SHOP.add(floor);
+  const floor = mesh(new THREE.PlaneGeometry(16, 40), mat('#a0703f')); floor.rotation.x = -Math.PI / 2; floor.position.z = 15; SHOP.add(floor);
   const wallTex = canvasTex(128, 128, (g) => { g.fillStyle = '#b5372f'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#c9473d'; for (let i = 0; i < 4; i++) g.fillRect(i * 32, 0, 16, 128); });
   wallTex.wrapS = wallTex.wrapT = THREE.RepeatWrapping; wallTex.repeat.set(4, 2);
   const wm = mat('#ffffff', { x: { map: wallTex } });
@@ -670,7 +670,7 @@ const ELVES = [];
   for (let i = 0; i < 14; i++) SHOP.add(at(sph(.12, mat(GIFT_COLORS[i % 6], { x: { emissive: new THREE.Color(GIFT_COLORS[i % 6]), emissiveIntensity: .6 } }), 8), -7 + i * 1.08, 5.9 - Math.sin(i / 13 * Math.PI) * .5, -4.2));
   const pl = new THREE.PointLight('#ffcf8a', 30, 18, 1.2); at(pl, 0, 5, 3); SHOP.add(pl);
 }
-const SLED_WS = new V3(WS.x + 3.9, 0, WS.z - .3);
+const SLED_WS = new V3(WS.x + 3.7, 0, WS.z - .6);
 
 /* ===================== へや（えんとつの なか） ===================== */
 const RM = new V3(-600, 0, 0);
@@ -858,11 +858,11 @@ function setupLoad() {
   S.mode = 'load'; snow.visible = false;
   sledG.position.copy(SLED_WS); sledG.rotation.set(0, 0, 0);
   sledG.userData.sack.scale.setScalar(.45);
-  camera.position.set(WS.x + .3, 2.7, WS.z + (MQ_PHONE_L.matches ? 5.4 : 7.4)); camera.lookAt(WS.x + .5, 1.35, WS.z - .6);   // スマホ よこは よこはばが ひろいので ちかよる
+  placeLoadCam();
   S.need = S.houses.length; S.loaded = 0;
   const cols = ['#2f9e5b', '#3f8fe0', '#e0762b', '#9b59d0', '#d6372c'];
   for (let i = 0; i < S.need; i++) {
-    const x = -4.2 + i * 1.5, z = -.4 + (i % 2) * .5;
+    const x = -3.6 + i * 1.3, z = -.4 + (i % 2) * .5;
     const e = at(makeElf(cols[i % 5]), x, 0, z); e.scale.setScalar(1.3); SHOP.add(e);
     const gift = at(makeGift(GIFT_COLORS[i % 6], .42), 0, .5, .32); e.add(gift);
     for (const a of e.userData.arms) a.rotation.x = -1.3;
@@ -872,6 +872,12 @@ function setupLoad() {
   setStatus('こびとの プレゼントを タップして うけとろう');
 }
 function startLoad() {}
+// こびと5人と ソリが かならず がめんに はいるように、がめんの よこはばに あわせて カメラの きょりを きめる
+function placeLoadCam() {
+  const cx = WS.x - .1, hw = 4.8, vh = Math.tan(camera.fov * Math.PI / 360);
+  const d = Math.max(hw / (vh * camera.aspect), 2.2 / vh) + .6;
+  camera.position.set(cx, 1.2 + d * .2, WS.z - .3 + d); camera.lookAt(cx, 1.1, WS.z - .5);
+}
 function stepLoad(dt) {
   const mv = CFG.levels[S.level].elfMove;
   for (const E of ELVES) {
@@ -1226,6 +1232,7 @@ function step(dt) {
 function resize() {
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
   camera.fov = w / h < 1.1 ? 68 : 55; camera.updateProjectionMatrix();
+  if (S.mode === 'load' || S.mode === 'loaded') placeLoadCam();
 }
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200)); resize();
 toTitle();
@@ -1255,6 +1262,8 @@ window.__game = {
     tick(n = 1, dt = 1 / 60) { manual = true; for (let i = 0; i < n; i++) step(dt); manual = false; },
     hold(dir, on) { S.inp[dir === 'left' || dir === 'l' ? 'l' : 'r'] = !!on; },
     press() { return pressAct(); },
+    // こびとの プレゼントの がめん上の いち（CSS px）。st＝hold なら まだ もって いる
+    elves() { const r = renderer.domElement.getBoundingClientRect(); return ELVES.map(E => { const v = E.gift.getWorldPosition(new V3()).project(camera); return { st: E.st, x: (v.x + 1) / 2 * r.width + r.left, y: (1 - v.y) / 2 * r.height + r.top }; }); },
     tapGift(i) { const E = i == null ? ELVES.find(E => E.st === 'hold') : ELVES[i]; return tapGift(E); },
     state() {
       const H = S.houses[S.hi], p = sledG.position;
