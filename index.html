@@ -57,6 +57,13 @@ rt{font-size:.5em;font-weight:400}
 #btnU{bottom:calc(232px + env(safe-area-inset-bottom,0px))}
 .spd{right:calc(26px + env(safe-area-inset-right,0px));flex-direction:column;font-size:46px;line-height:1.05;gap:2px} .spd small{font-size:16px;font-weight:700}
 #btnF{bottom:calc(162px + env(safe-area-inset-bottom,0px))}
+/* アナログ スティック（ふつう・ちょいむず）。◀▶▲▼の ボタンは かくす */
+#hud.hard #btnL,#hud.hard #btnR,#hud.hard #btnU,#hud.hard #btnD{display:none!important}
+#stick{display:none;position:absolute;left:calc(26px + env(safe-area-inset-left,0px));bottom:calc(26px + env(safe-area-inset-bottom,0px));width:210px;height:210px;border-radius:50%;background:rgba(40,70,140,.45);border:4px solid rgba(255,255,255,.85);touch-action:none;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+body.padOn #stick{display:block}
+#stick .m{position:absolute;color:rgba(255,255,255,.75);font-style:normal;font-size:22px;pointer-events:none}
+#stick .mu{left:50%;top:6px;transform:translateX(-50%)} #stick .md{left:50%;bottom:6px;transform:translateX(-50%)} #stick .ml{left:10px;top:50%;transform:translateY(-50%)} #stick .mr{right:10px;top:50%;transform:translateY(-50%)}
+#knob{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:rgba(80,120,210,.97);border:4px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.4);pointer-events:none}
 /* ぶんしょうは「はいる」ボタンの ばしょ。ボタンが でて いる ときは その うえ。じゅうじキーが でて いる ときは みぎに よける */
 #status{bottom:calc(26px + env(safe-area-inset-bottom,0px))}
 body.actOn #status{bottom:calc(142px + env(safe-area-inset-bottom,0px))}
@@ -119,6 +126,7 @@ body.padOn #toast{left:60%;max-width:48vw}
 .resTable td{padding:8px 10px;border-bottom:1px solid #d9dfe2}
 .resTable td:last-child{text-align:right;font-weight:700}
 @media (max-height:700px){
+  #stick{width:180px;height:180px} #knob{width:82px;height:82px;margin:-41px 0 0 -41px}
   .ctl{width:100px;height:100px;font-size:44px}
   #hud.hard #btnL,#hud.hard #btnR{bottom:calc(110px + env(safe-area-inset-bottom,0px))} #hud.hard #btnR{left:calc(218px + env(safe-area-inset-left,0px))} #btnU,#btnD{left:calc(122px + env(safe-area-inset-left,0px))} #btnU{bottom:calc(198px + env(safe-area-inset-bottom,0px))} #btnF{bottom:calc(134px + env(safe-area-inset-bottom,0px))}
   #btnAct{height:90px;font-size:30px;min-width:220px}
@@ -142,6 +150,7 @@ body.padOn #toast{left:60%;max-width:48vw}
   #status{bottom:calc(12px + env(safe-area-inset-bottom,0px))} body.actOn #status{bottom:calc(84px + env(safe-area-inset-bottom,0px))} body.actOn #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
   body.padOn #status{left:62%;max-width:46vw} body.padOn #toast{left:62%;max-width:50vw}
   #hud.hard #windBox{top:calc(56px + env(safe-area-inset-top,0px))}
+  #stick{width:150px;height:150px;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px))} #knob{width:68px;height:68px;margin:-34px 0 0 -34px} #stick .m{font-size:15px}
   #btnAct{height:62px;min-width:170px;font-size:24px;padding:0 18px;bottom:calc(12px + env(safe-area-inset-bottom,0px))} #btnAct .ic{font-size:26px}
   #toast{font-size:18px;padding:8px 16px;top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   .screen{padding:8px}
@@ -163,7 +172,7 @@ body.padOn #toast{left:60%;max-width:48vw}
 </style>
 </head>
 <body>
-<!-- build: 2026-12-07n -->
+<!-- build: 2026-12-07o -->
 <div id="stage"></div>
 <div id="fade"></div>
 <div id="frost"></div>
@@ -178,6 +187,7 @@ body.padOn #toast{left:60%;max-width:48vw}
   <div id="windBox" class="panel" hidden><div class="wl">かぜ</div><div id="windArw" style="font-size:36px;line-height:1.1;text-align:center"></div><div id="windTx" class="wl" style="font-size:15px"></div></div>
   <button id="btnL" class="ctl" aria-label="ひだり" hidden>◀</button>
   <button id="btnR" class="ctl" aria-label="みぎ" hidden>▶</button>
+  <div id="stick" aria-label="スティック"><i class="m mu">▲</i><i class="m md">▼</i><i class="m ml">◀</i><i class="m mr">▶</i><div id="knob"></div></div>
   <button id="btnU" class="ctl" aria-label="うえ" hidden>▲</button>
   <button id="btnD" class="ctl" aria-label="した" hidden>▼</button>
   <button id="btnF" class="ctl spd" aria-label="はやく" hidden>🐇<small>はやく</small></button>
@@ -216,7 +226,7 @@ import * as THREE from 'three';
 
 /* ===================== 調整値 ===================== */
 const CFG = {
-  version: 'v2026-12-07n',
+  version: 'v2026-12-07o',
   levels: {
     // houses＝とどける いえの かず、xs＝いえの よこの いち（m）、wind＝かぜの つよさ（m/秒）の はんい、snow＝ゆきの つぶの かず
     // elfMove＝つみこみで こびとが よこに うごく はばの はんぶん（m）
@@ -304,7 +314,7 @@ function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let
 
 const S = {
   phase: 'title', level: 0, mode: 'title', paused: false, frames: 0, elapsed: 0, playT: 0,
-  inp: { l: false, r: false, u: false, d: false, f: false, s: false }, sy: 15, hd: null, bgmOn: true,
+  inp: { l: false, r: false, u: false, d: false, f: false, s: false }, sy: 15, hd: null, stx: 0, sty: 0, bgmOn: true,
   houses: [], hi: 0, delivered: 0, mistakes: 0, timers: [],
   sled: new V3(), v: 0, vx: 0, yaw: 0, wind: 0, windBase: 0,
   act: { kind: null, ready: false }, fadeK: 0, fadeT: 0,
@@ -902,7 +912,7 @@ function setAct(kind, ready) {
 }
 function showMove(on) { $('btnL').hidden = $('btnR').hidden = !on; if (!on) { S.inp.l = S.inp.r = false; $('btnL').classList.remove('on', 'glow'); $('btnR').classList.remove('on', 'glow'); showUpDown(false); showSpeed(false); } }
 function showSpeed(on) { $('btnF').hidden = $('btnS').hidden = !on; if (!on) { S.inp.f = S.inp.s = false; $('btnF').classList.remove('on'); $('btnS').classList.remove('on'); } }
-function showUpDown(on) { $('btnU').hidden = $('btnD').hidden = !on; document.body.classList.toggle('padOn', !!on); if (!on) { S.inp.u = S.inp.d = false; $('btnU').classList.remove('on'); $('btnD').classList.remove('on'); } }
+function showUpDown(on) { $('btnU').hidden = $('btnD').hidden = !on; document.body.classList.toggle('padOn', !!on); if (!on) { S.stx = S.sty = 0; $('knob').style.transform = ''; S.inp.u = S.inp.d = false; $('btnU').classList.remove('on'); $('btnD').classList.remove('on'); } }
 function setWindUI() {
   const L = CFG.levels[S.level]; const show = S.phase === 'play' && L && L.wind[1] > 0 && ['fly', 'landing', 'roof', 'takeoff'].includes(S.mode);
   $('windBox').hidden = !show; if (!show) return;
@@ -916,9 +926,9 @@ const HELP = {
   1: { title: 'レベル1　かんたん', lead: 'ソリは じどうで おうちの うえまで とんで いくよ。<b>ひかる ボタン</b>を おしてね。おうちは 3けん。',
     steps: [['🛷🏠', '<b>とまるのを まつ</b>', 'ソリが おうちの うえで とまるよ'], ['⬇️', MINI('おりる'), 'やねに おりる'], ['🚶🎁', MINI('はいる'), 'サンタさんが えんとつまで あるいて、はいって プレゼントを おく']] },
   2: { title: 'レベル2　ふつう', lead: 'こびとから プレゼントを うけとったら、ソリの <b>よこと たかさ</b>を うごかして、おうちの うえの <b style="color:#c99a00">ほしの わっか</b>を くぐろう。<b>あさに なるまでに</b> 4けん。',
-    steps: [['🧝🎁👆', '<b>うけとる</b>', 'こびとが もって いる プレゼントを タップ（4こ）'], [ARW('◀') + ' ' + ARW('▶') + ' ' + ARW('▲') + ' ' + ARW('▼'), '<b>ソリを うごかす</b>', '◀▶で よこ、▲▼で たかさ、🐇🐢で はやさ。ひかる ボタンが ヒント'], ['🌟⭕', '<b>わっかを くぐる</b>', 'サンタさんが わっかの なかを とおれば やねに おりるよ'], ['🚶🎁', MINI('はいる'), 'サンタさんが えんとつまで あるいて はいる']] },
+    steps: [['🧝🎁👆', '<b>うけとる</b>', 'こびとが もって いる プレゼントを タップ（4こ）'], ['🕹️', '<b>ソリを うごかす</b>', 'ひだりの スティックを たおす。よこで よこ、うえしたで たかさ。🐇🐢で はやさ'], ['🌟⭕', '<b>わっかを くぐる</b>', 'サンタさんが わっかの なかを とおれば やねに おりるよ'], ['🚶🎁', MINI('はいる'), 'サンタさんが えんとつまで あるいて はいる']] },
   3: { title: 'レベル3　ちょいむず', lead: '<b>かぜ</b>が ふく よぞらを 4けん。わっかは ちいさく、おうちごとに たかさが ちがうよ。ゆきの ながれと、みぎうえの かぜの マークを みてね。',
-    steps: [['🧝🎁👆', '<b>うけとる</b>', 'うごいて いる こびとの プレゼントを タップ（4こ）'], [ARW('◀') + ' ' + ARW('▶') + ' ' + ARW('▲') + ' ' + ARW('▼'), '<b>ソリを うごかす</b>', '◀▶で よこ、▲▼で たかさ'], [MINI('🐇 はやく') + MINI('🐢 ゆっくり'), '<b>みぎの ボタン</b>', 'ソリの はやさを かえる。はやいと じかんを かせげるよ'], ['🌬️', '<b>かぜに まけない</b>', 'おうちと おうちの あいだで、みぎ・ひだり・した・うしろ、どれかから ふくよ（ふかない ときも）。しゅっぱつの まえに おしらせするよ'], ['🌟⭕', '<b>わっかを くぐる</b>', 'まんなかを とおると パーフェクト。やねに おりたら ' + MINI('はいる') + '。へやでは じぶんで あるいて ツリーの まえで ' + MINI('おく')]] },
+    steps: [['🧝🎁👆', '<b>うけとる</b>', 'うごいて いる こびとの プレゼントを タップ（4こ）'], ['🕹️', '<b>ソリを うごかす</b>', 'ひだりの スティックを たおす。よこで よこ、うえしたで たかさ'], [MINI('🐇 はやく') + MINI('🐢 ゆっくり'), '<b>みぎの ボタン</b>', 'ソリの はやさを かえる。はやいと じかんを かせげるよ'], ['🌬️', '<b>かぜに まけない</b>', 'おうちと おうちの あいだで、みぎ・ひだり・した・うしろ、どれかから ふくよ（ふかない ときも）。しゅっぱつの まえに おしらせするよ'], ['🌟⭕', '<b>わっかを くぐる</b>', 'まんなかを とおると パーフェクト。やねに おりたら ' + MINI('はいる') + '。へやでは じぶんで あるいて ツリーの まえで ' + MINI('おく')]] },
 };
 function showHelp(open) {
   if (!open) {
@@ -1052,7 +1062,7 @@ function nextHouse(first) {
   const H = S.houses[S.hi]; S.windBase = H.wind; S.hold = 0; S.wy = S.wz = 0;
   const L = CFG.levels[S.level];
   showMove(!L.auto); setAct(L.auto || L.hard ? null : 'land', false); if (L.hard) { showUpDown(true); showSpeed(true); }
-  setStatus(L.auto ? 'つぎの おうちへ とんで いくよ' : L.hard ? '▲▼ で たかさを あわせて、ほしの わっかを くぐろう' : 'やねの きいろい わっかに あわせよう');
+  setStatus(L.auto ? 'つぎの おうちへ とんで いくよ' : L.hard ? 'スティックで たかさを あわせて わっかを くぐろう' : 'やねの きいろい わっかに あわせよう');
   updateInfo(); setWindUI();
   if (L.wind[1] > 0) { const wk = WIND_KINDS[H.wk]; S.hold = 2.6; later(.1, () => toast(wk.msg, wk.k === 'none' ? 'good' : '', 2.4)); }   // 「しゅっぱつ！」の あとに かぜを しらせる
 }
@@ -1072,13 +1082,13 @@ function stepFly(dt) {
   } else {
     const tv = (dz < CFG.slowZone && dz > CFG.passDz) ? L.slow : L.fast;
     S.v += (tv - S.v) * Math.min(1, dt * 2.2); p.z -= (S.v * (L.hard ? 1 + (S.inp.f ? S.hd.fastK : 0) - (S.inp.s ? S.hd.slowK : 0) : 1) + (dz > CFG.passDz ? S.wz : 0)) * dt;
-    const inp = (S.inp.r ? 1 : 0) - (S.inp.l ? 1 : 0);
+    const inp = axis();
     S.push *= Math.exp(-2.5 * dt);
     S.vx = inp * CFG.steer + S.wind + S.push; p.x = clamp(p.x + S.vx * dt, -CFG.xMax, CFG.xMax);
     if (L.hard) stepHard(dt);
     const dx = H.land.x - p.x, inWin = dz <= CFG.landWin[1] && dz >= CFG.landWin[0], aligned = Math.abs(dx) < L.tol;
     if (L.hard) {
-      const hd = S.hd, up = (S.inp.u ? 1 : 0) - (S.inp.d ? 1 : 0);
+      const hd = S.hd, up = ayis();
       const lift = S.wy;
       S.sy = clamp(S.sy + (up * hd.climb + lift) * dt, hd.yMin, hd.yMax);
       const dy = H.gy - (S.sy + hd.bodyY), ok = Math.hypot(dx, dy) < hd.passR;   // ソリの そこではなく サンタさんの からだの たかさで はんてい
@@ -1107,7 +1117,7 @@ function stepFly(dt) {
 const WIND_KINDS = {
   right: { tx: 'みぎから', ar: '⬅️', msg: '🌬️ みぎから かぜが ふくよ！ ひだりに おされる' },
   left:  { tx: 'ひだりから', ar: '➡️', msg: '🌬️ ひだりから かぜが ふくよ！ みぎに おされる' },
-  up:    { tx: 'したから', ar: '⬆️', msg: '🌬️ したから かぜが ふくよ！ ソリが うきあがる ▼で まけないで' },
+  up:    { tx: 'したから', ar: '⬆️', msg: '🌬️ したから かぜが ふくよ！ ソリが うきあがる したに たおして まけないで' },
   tail:  { tx: 'うしろから', ar: '⏩', msg: '🌬️ うしろから かぜが ふくよ！ いつもより はやく すすむ' },
   none:  { tx: 'かぜなし', ar: '😌', msg: '😌 かぜは ふいて いないよ' },
 };
@@ -1249,15 +1259,15 @@ function roomScene() {
         });
       };
       // ちょいむず：じぶんで あるいて ツリーの まえで「おく」。そのあいだも じかんは すすむ
-      if (CFG.levels[S.level].roomWalk) later(.4, () => { S.roomCtl = true; S.roomPlace = place; showMove(true); showUpDown(true); setAct('put', false); setStatus('◀▶▲▼ で ツリーの まえの きいろい まるまで あるこう'); });
+      if (CFG.levels[S.level].roomWalk) later(.4, () => { S.roomCtl = true; S.roomPlace = place; showMove(true); showUpDown(true); setAct('put', false); setStatus('スティックで ツリーの まえの きいろい まるまで あるこう'); });
       else later(.4, () => walkTo(new V3(-1.6, 0, -2.1), .7, () => walkTo(ROOM_TGT, 1.3, place)));
     }, k => k * k);
   });
 }
 function stepRoomCtl(dt) {
-  const p = roomSanta.position, ix = (S.inp.r ? 1 : 0) - (S.inp.l ? 1 : 0), iz = (S.inp.d ? 1 : 0) - (S.inp.u ? 1 : 0);
-  let mx = ix, mz = iz; const m = Math.hypot(mx, mz) || 1; mx /= m; mz /= m;
-  const v = 3.2 * dt, moving = !!(ix || iz);
+  const p = roomSanta.position, ix = axis(), iz = -ayis();
+  const mag = Math.min(1, Math.hypot(ix, iz)), m = Math.hypot(ix, iz) || 1, mx = ix / m, mz = iz / m;
+  const v = 3.2 * mag * dt, moving = mag > .01;
   if (moving) {
     p.x = clamp(p.x + mx * v, -4.6, 4.6); p.z = clamp(p.z + mz * v, -2.8, 1.4);
     const dx = p.x - ROOM_TREE.x, dz = p.z - ROOM_TREE.z, dd = Math.hypot(dx, dz);
@@ -1399,6 +1409,23 @@ function stepCam(dt) {
 }
 
 /* ===================== にゅうりょく ===================== */
+// アナログ：スティック（-1〜1）と キー／ボタン（-1,0,1）を あわせる。ax＝みぎが ＋、ay＝うえ（おく むき）が ＋
+const axis = () => clamp((S.inp.r ? 1 : 0) - (S.inp.l ? 1 : 0) + S.stx, -1, 1);
+const ayis = () => clamp((S.inp.u ? 1 : 0) - (S.inp.d ? 1 : 0) + S.sty, -1, 1);
+{
+  const st = $('stick'), kn = $('knob'); let pid = null;
+  const move = e => {
+    const r = st.getBoundingClientRect(), R = r.width / 2, dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R), m = Math.hypot(dx, dy) || 1, k = Math.min(1, m / (R * .7));
+    const ux = dx / m * k, uy = dy / m * k, dz = .12, mag = Math.hypot(ux, uy);
+    const f = mag < dz ? 0 : (mag - dz) / (1 - dz) / mag;   // さいしょの すこしは うごかない（あそび）
+    S.stx = ux * f; S.sty = -uy * f;
+    kn.style.transform = `translate(${ux * R * .55}px,${uy * R * .55}px)`;
+  };
+  const end = () => { pid = null; S.stx = S.sty = 0; kn.style.transform = ''; };
+  st.addEventListener('pointerdown', e => { e.preventDefault(); SND.init(); pid = e.pointerId; st.setPointerCapture(pid); move(e); });
+  st.addEventListener('pointermove', e => { if (e.pointerId === pid) move(e); });
+  st.addEventListener('pointerup', e => { if (e.pointerId === pid) end(); }); st.addEventListener('pointercancel', end); st.addEventListener('lostpointercapture', end);
+}
 function bindHold(id, key) {
   const b = $(id);
   const on = e => { e.preventDefault(); SND.init(); S.inp[key] = true; b.classList.add('on'); };
