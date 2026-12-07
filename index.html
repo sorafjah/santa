@@ -55,6 +55,8 @@ rt{font-size:.5em;font-weight:400}
 #hud.hard #btnR{right:auto;left:calc(256px + env(safe-area-inset-left,0px));bottom:calc(127px + env(safe-area-inset-bottom,0px))}
 #btnU,#btnD{left:calc(141px + env(safe-area-inset-left,0px))}
 #btnU{bottom:calc(232px + env(safe-area-inset-bottom,0px))}
+.spd{right:calc(26px + env(safe-area-inset-right,0px));flex-direction:column;font-size:46px;line-height:1.05;gap:2px} .spd small{font-size:16px;font-weight:700}
+#btnF{bottom:calc(162px + env(safe-area-inset-bottom,0px))}
 /* ぶんしょうは「はいる」ボタンの ばしょ。ボタンが でて いる ときは その うえ。じゅうじキーが でて いる ときは みぎに よける */
 #status{bottom:calc(26px + env(safe-area-inset-bottom,0px))}
 body.actOn #status{bottom:calc(142px + env(safe-area-inset-bottom,0px))}
@@ -118,7 +120,7 @@ body.padOn #toast{left:60%;max-width:48vw}
 .resTable td:last-child{text-align:right;font-weight:700}
 @media (max-height:700px){
   .ctl{width:100px;height:100px;font-size:44px}
-  #hud.hard #btnL,#hud.hard #btnR{bottom:calc(110px + env(safe-area-inset-bottom,0px))} #hud.hard #btnR{left:calc(218px + env(safe-area-inset-left,0px))} #btnU,#btnD{left:calc(122px + env(safe-area-inset-left,0px))} #btnU{bottom:calc(198px + env(safe-area-inset-bottom,0px))}
+  #hud.hard #btnL,#hud.hard #btnR{bottom:calc(110px + env(safe-area-inset-bottom,0px))} #hud.hard #btnR{left:calc(218px + env(safe-area-inset-left,0px))} #btnU,#btnD{left:calc(122px + env(safe-area-inset-left,0px))} #btnU{bottom:calc(198px + env(safe-area-inset-bottom,0px))} #btnF{bottom:calc(134px + env(safe-area-inset-bottom,0px))}
   #btnAct{height:90px;font-size:30px;min-width:220px}
 }
 /* ===== スマホ（ここから下は スマホの ときだけ。iPad は かわらない） ===== */
@@ -136,6 +138,7 @@ body.padOn #toast{left:60%;max-width:48vw}
   .ctl{width:76px;height:76px;font-size:34px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
   #btnL{left:calc(14px + env(safe-area-inset-left,0px))} #btnR{right:calc(14px + env(safe-area-inset-right,0px))}
   #hud.hard #btnL,#hud.hard #btnR{bottom:calc(76px + env(safe-area-inset-bottom,0px))} #hud.hard #btnR{left:calc(158px + env(safe-area-inset-left,0px))} #btnU,#btnD{left:calc(86px + env(safe-area-inset-left,0px))} #btnU{bottom:calc(142px + env(safe-area-inset-bottom,0px))}
+  .spd{right:calc(14px + env(safe-area-inset-right,0px));font-size:28px} .spd small{font-size:10px} #btnF{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   #status{bottom:calc(12px + env(safe-area-inset-bottom,0px))} body.actOn #status{bottom:calc(84px + env(safe-area-inset-bottom,0px))} body.actOn #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
   body.padOn #status{left:62%;max-width:46vw} body.padOn #toast{left:62%;max-width:50vw}
   #hud.hard #windBox{top:calc(56px + env(safe-area-inset-top,0px))}
@@ -160,7 +163,7 @@ body.padOn #toast{left:60%;max-width:48vw}
 </style>
 </head>
 <body>
-<!-- build: 2026-12-07m -->
+<!-- build: 2026-12-07n -->
 <div id="stage"></div>
 <div id="fade"></div>
 <div id="frost"></div>
@@ -177,6 +180,8 @@ body.padOn #toast{left:60%;max-width:48vw}
   <button id="btnR" class="ctl" aria-label="みぎ" hidden>▶</button>
   <button id="btnU" class="ctl" aria-label="うえ" hidden>▲</button>
   <button id="btnD" class="ctl" aria-label="した" hidden>▼</button>
+  <button id="btnF" class="ctl spd" aria-label="はやく" hidden>🐇<small>はやく</small></button>
+  <button id="btnS" class="ctl spd" aria-label="ゆっくり" hidden>🐢<small>ゆっくり</small></button>
   <button id="btnAct" hidden></button>
 </div>
 <div id="toast" class="panel"></div>
@@ -211,7 +216,7 @@ import * as THREE from 'three';
 
 /* ===================== 調整値 ===================== */
 const CFG = {
-  version: 'v2026-12-07m',
+  version: 'v2026-12-07n',
   levels: {
     // houses＝とどける いえの かず、xs＝いえの よこの いち（m）、wind＝かぜの つよさ（m/秒）の はんい、snow＝ゆきの つぶの かず
     // elfMove＝つみこみで こびとが よこに うごく はばの はんぶん（m）
@@ -221,7 +226,7 @@ const CFG = {
     // hd＝CFG.hard の うわがき（time＝あさまでの 秒、hoopR/passR＝わっかの おおきさ・くぐれる はんい、gateUp＝わっかの たかさの はんい、rank＝ゴールド/シルバーの てん）
     2: { name: 'ふつう',     houses: 4, xs: [-5, 4, -3, 5],      spacing: 80, hard: true, auto: false, wind: [0, 0],     snow: 1400, fast: 10, slow: 3.6, tol: 1.6, load: true, elfMove: 0,   arrowHint: true,
          hd: { time: 90, hoopR: 1.9, passR: 1.6, gateUp: [3.2, 3.2], pathY: 0, rank: [400, 280] } },
-    3: { name: 'ちょいむず', houses: 4, xs: [-6, 5, -4, 6],      spacing: 80, hard: true, auto: false, wind: [1.8, 2.6], snow: 2000, fast: 11, slow: 4.2, tol: 1.3, load: true, elfMove: .5,  arrowHint: false,
+    3: { name: 'ちょいむず', houses: 4, xs: [-6, 5, -4, 6],      spacing: 80, hard: true, auto: false, wind: [1.8, 2.6], snow: 2000, fast: 11, slow: 4.2, tol: 1.3, load: true, elfMove: .5,  arrowHint: false, roomWalk: true,
          hd: { time: 80, hoopR: 1.55, passR: 1.2, gateUp: [2.4, 5.6], pathY: 1.4, rank: [390, 270] } },
   },
   firstZ: -70, spacing: 62,      // さいしょの いえの z と、いえと いえの あいだ（m）。レベルに spacing が あれば そちらを つかう
@@ -233,7 +238,9 @@ const CFG = {
     rank: [400, 280],            // この てん いじょうで ゴールド（★3）／シルバー（★2）、それより したは ブロンズ（★1）
     starOff: 1.6, starR: 2.0, magR: 2.6, magV: 1.4,   // ほしを みちから ずらす はば、とれる きょり、すいよせの はんいと はやさ（ほんの すこし）
     lift: 2.8, tail: 4,          // したから かぜで もちあげる はやさ（m/秒、▼の climb より よわい）と、うしろから かぜで ふえる はやさ（m/秒）
-    cloudR: 2.4, birdR: 1.5, push: 6.5,   // くも・とりに あたる きょりと、ながされる はやさ（m/秒）
+    cloudR: 2.4, birdR: 2.3, push: 6.5,   // くも・とりに あたる きょりと、ながされる はやさ（m/秒）
+    fastK: .6, slowK: .5,        // はやく/ゆっくり ボタンの ばいりつ（+60% / -50%）
+      // くも・とりに あたる きょりと、ながされる はやさ（m/秒）
     skyMax: .5,                  // じかんぎれ まぎわの そらの あかるさ（1で あさ）
     gateUp: [3.2, 3.2],          // いえの ほし（くぐる わっか）の たかさの はんい（やねの むねから）
     hoopR: 1.9,                  // いえの ほしの わっかの おおきさ（はんけい m）
@@ -297,7 +304,7 @@ function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let
 
 const S = {
   phase: 'title', level: 0, mode: 'title', paused: false, frames: 0, elapsed: 0, playT: 0,
-  inp: { l: false, r: false, u: false, d: false }, sy: 15, hd: null, bgmOn: true,
+  inp: { l: false, r: false, u: false, d: false, f: false, s: false }, sy: 15, hd: null, bgmOn: true,
   houses: [], hi: 0, delivered: 0, mistakes: 0, timers: [],
   sled: new V3(), v: 0, vx: 0, yaw: 0, wind: 0, windBase: 0,
   act: { kind: null, ready: false }, fadeK: 0, fadeT: 0,
@@ -715,7 +722,7 @@ function buildRoute(lv) {
       const sd = Math.random() < .5 ? -1 : 1;
       // サンタさんの からだが とおりそうな たかさ（とびたつ たかさ → わっかの たかさ）。ちょいむずは すこし ずらす
       const yAt = t => lerp(CFG.flyY + hd.bodyY, H.gy, t);
-      const [ox, oz] = at_(.62), bird = i % 2 === 1;
+      const [ox, oz] = at_(.62), bird = i % 2 === 1 || i === 2;   // 4けんの うち 3つの あいだに とり
       const o = bird ? makeBird() : makeCloud(); at(o, ox + sd * (Math.random() - .5) * 2, yAt(.62), oz); ROUTE.add(o);
       S.obs.push({ o, x0: o.position.x, z: oz, bird, r: bird ? hd.birdR : hd.cloudR, ph: Math.random() * 6, cool: 0 });
       for (const [t, off] of [[.2, 0], [.42, sd * hd.starOff], [.82, -sd * hd.starOff * (hd.pathY ? 1 : 0)]]) {
@@ -775,7 +782,9 @@ const ROOM = new THREE.Group(); at(ROOM, RM.x, RM.y, RM.z); scene.add(ROOM);
 const roomWallMat = mat('#e9d3b0');
 const roomGifts = new THREE.Group(); ROOM.add(roomGifts);
 const roomSanta = makeSanta(); ROOM.add(roomSanta);
-const roomShadow = blob(1.1); ROOM.add(roomShadow);   // へやの サンタさんの かげ
+const roomShadow = blob(1.1); ROOM.add(roomShadow);
+const ROOM_TGT = new V3(1.0, 0, -.7), ROOM_TREE = new V3(1.75, 0, -1.55);
+const roomMark = mesh(new THREE.RingGeometry(.55, .8, 28), new THREE.MeshBasicMaterial({ color: '#ffd84a', transparent: true, opacity: .85, depthWrite: false })); roomMark.rotation.x = -Math.PI / 2; at(roomMark, ROOM_TGT.x, .03, ROOM_TGT.z); roomMark.visible = false; ROOM.add(roomMark);   // へやの サンタさんの かげ
 const roomTree = new THREE.Group();
 {
   const floor = mesh(new THREE.PlaneGeometry(12, 10), mat('#9a6a3e')); floor.rotation.x = -Math.PI / 2; ROOM.add(floor);
@@ -880,6 +889,7 @@ const ACT = {
   land:  { ic: '⬇️', tx: 'おりる' },
   chim:  { ic: '🚶', tx: 'えんとつへ' },
   enter: { ic: '🎁', tx: 'はいる' },
+  put:   { ic: '🎄', tx: 'おく' },
 };
 function setAct(kind, ready) {
   S.act.kind = kind; S.act.ready = !!ready;
@@ -890,7 +900,8 @@ function setAct(kind, ready) {
   if (b.dataset.k !== kind) { b.innerHTML = html; b.dataset.k = kind; }
   b.hidden = false; b.classList.toggle('ready', !!ready); b.classList.toggle('glow', !!ready);
 }
-function showMove(on) { $('btnL').hidden = $('btnR').hidden = !on; if (!on) { S.inp.l = S.inp.r = false; $('btnL').classList.remove('on', 'glow'); $('btnR').classList.remove('on', 'glow'); showUpDown(false); } }
+function showMove(on) { $('btnL').hidden = $('btnR').hidden = !on; if (!on) { S.inp.l = S.inp.r = false; $('btnL').classList.remove('on', 'glow'); $('btnR').classList.remove('on', 'glow'); showUpDown(false); showSpeed(false); } }
+function showSpeed(on) { $('btnF').hidden = $('btnS').hidden = !on; if (!on) { S.inp.f = S.inp.s = false; $('btnF').classList.remove('on'); $('btnS').classList.remove('on'); } }
 function showUpDown(on) { $('btnU').hidden = $('btnD').hidden = !on; document.body.classList.toggle('padOn', !!on); if (!on) { S.inp.u = S.inp.d = false; $('btnU').classList.remove('on'); $('btnD').classList.remove('on'); } }
 function setWindUI() {
   const L = CFG.levels[S.level]; const show = S.phase === 'play' && L && L.wind[1] > 0 && ['fly', 'landing', 'roof', 'takeoff'].includes(S.mode);
@@ -905,9 +916,9 @@ const HELP = {
   1: { title: 'レベル1　かんたん', lead: 'ソリは じどうで おうちの うえまで とんで いくよ。<b>ひかる ボタン</b>を おしてね。おうちは 3けん。',
     steps: [['🛷🏠', '<b>とまるのを まつ</b>', 'ソリが おうちの うえで とまるよ'], ['⬇️', MINI('おりる'), 'やねに おりる'], ['🚶🎁', MINI('はいる'), 'サンタさんが えんとつまで あるいて、はいって プレゼントを おく']] },
   2: { title: 'レベル2　ふつう', lead: 'こびとから プレゼントを うけとったら、ソリの <b>よこと たかさ</b>を うごかして、おうちの うえの <b style="color:#c99a00">ほしの わっか</b>を くぐろう。<b>あさに なるまでに</b> 4けん。',
-    steps: [['🧝🎁👆', '<b>うけとる</b>', 'こびとが もって いる プレゼントを タップ（4こ）'], [ARW('◀') + ' ' + ARW('▶') + ' ' + ARW('▲') + ' ' + ARW('▼'), '<b>ソリを うごかす</b>', '◀▶で よこ、▲▼で たかさ。ひかる ボタンが ヒント'], ['🌟⭕', '<b>わっかを くぐる</b>', 'サンタさんが わっかの なかを とおれば やねに おりるよ'], ['🚶🎁', MINI('はいる'), 'サンタさんが えんとつまで あるいて はいる']] },
+    steps: [['🧝🎁👆', '<b>うけとる</b>', 'こびとが もって いる プレゼントを タップ（4こ）'], [ARW('◀') + ' ' + ARW('▶') + ' ' + ARW('▲') + ' ' + ARW('▼'), '<b>ソリを うごかす</b>', '◀▶で よこ、▲▼で たかさ、🐇🐢で はやさ。ひかる ボタンが ヒント'], ['🌟⭕', '<b>わっかを くぐる</b>', 'サンタさんが わっかの なかを とおれば やねに おりるよ'], ['🚶🎁', MINI('はいる'), 'サンタさんが えんとつまで あるいて はいる']] },
   3: { title: 'レベル3　ちょいむず', lead: '<b>かぜ</b>が ふく よぞらを 4けん。わっかは ちいさく、おうちごとに たかさが ちがうよ。ゆきの ながれと、みぎうえの かぜの マークを みてね。',
-    steps: [['🧝🎁👆', '<b>うけとる</b>', 'うごいて いる こびとの プレゼントを タップ（4こ）'], [ARW('◀') + ' ' + ARW('▶') + ' ' + ARW('▲') + ' ' + ARW('▼'), '<b>ソリを うごかす</b>', '◀▶で よこ、▲▼で たかさ'], ['🌬️', '<b>かぜに まけない</b>', 'おうちと おうちの あいだで、みぎ・ひだり・した・うしろ、どれかから ふくよ（ふかない ときも）。しゅっぱつの まえに おしらせするよ'], ['🌟⭕', '<b>わっかを くぐる</b>', 'まんなかを とおると パーフェクト。やねに おりたら ' + MINI('はいる')]] },
+    steps: [['🧝🎁👆', '<b>うけとる</b>', 'うごいて いる こびとの プレゼントを タップ（4こ）'], [ARW('◀') + ' ' + ARW('▶') + ' ' + ARW('▲') + ' ' + ARW('▼'), '<b>ソリを うごかす</b>', '◀▶で よこ、▲▼で たかさ'], [MINI('🐇 はやく') + MINI('🐢 ゆっくり'), '<b>みぎの ボタン</b>', 'ソリの はやさを かえる。はやいと じかんを かせげるよ'], ['🌬️', '<b>かぜに まけない</b>', 'おうちと おうちの あいだで、みぎ・ひだり・した・うしろ、どれかから ふくよ（ふかない ときも）。しゅっぱつの まえに おしらせするよ'], ['🌟⭕', '<b>わっかを くぐる</b>', 'まんなかを とおると パーフェクト。やねに おりたら ' + MINI('はいる') + '。へやでは じぶんで あるいて ツリーの まえで ' + MINI('おく')]] },
 };
 function showHelp(open) {
   if (!open) {
@@ -934,7 +945,7 @@ function resetLevel() {
   for (const g of ELVES) { SHOP.remove(g.e); SHOP.remove(g.sh); } ELVES.length = 0;
   for (const c of [...roomGifts.children]) roomGifts.remove(c);
   S.hi = 0; S.delivered = 0; S.mistakes = 0; S.score = 0; S.perfect = 0; S.good = 0; S.starsGot = 0; S.push = 0; S.hits = 0; S.timeLeft = 0; S.timeUp = false; S.playT = 0; S.busy = false; S.running = false; S.loaded = 0; S.wind = 0; S.walking = 0;
-  S.fadeK = S.fadeT = 0; $('fade').style.opacity = 0; S.frost = S.frostK = S.wob = 0; $('frost').style.opacity = 0;
+  S.fadeK = S.fadeT = 0; $('fade').style.opacity = 0; S.frost = S.frostK = S.wob = 0; S.roomCtl = false; roomMark.visible = false; S.inp.f = S.inp.s = false; $('frost').style.opacity = 0;
   setAct(null); showMove(false); cursor.visible = false;
   seatSanta(); sledG.rotation.set(0, 0, 0); sledG.scale.setScalar(1);
   setSky(0); for (const m of DECO_WIN) m.color.copy(M.winDark.color);
@@ -1040,7 +1051,7 @@ function startFly() {
 function nextHouse(first) {
   const H = S.houses[S.hi]; S.windBase = H.wind; S.hold = 0; S.wy = S.wz = 0;
   const L = CFG.levels[S.level];
-  showMove(!L.auto); setAct(L.auto || L.hard ? null : 'land', false); if (L.hard) showUpDown(true);
+  showMove(!L.auto); setAct(L.auto || L.hard ? null : 'land', false); if (L.hard) { showUpDown(true); showSpeed(true); }
   setStatus(L.auto ? 'つぎの おうちへ とんで いくよ' : L.hard ? '▲▼ で たかさを あわせて、ほしの わっかを くぐろう' : 'やねの きいろい わっかに あわせよう');
   updateInfo(); setWindUI();
   if (L.wind[1] > 0) { const wk = WIND_KINDS[H.wk]; S.hold = 2.6; later(.1, () => toast(wk.msg, wk.k === 'none' ? 'good' : '', 2.4)); }   // 「しゅっぱつ！」の あとに かぜを しらせる
@@ -1060,7 +1071,7 @@ function stepFly(dt) {
     if (ready) setStatus('「おりる」を おそう');
   } else {
     const tv = (dz < CFG.slowZone && dz > CFG.passDz) ? L.slow : L.fast;
-    S.v += (tv - S.v) * Math.min(1, dt * 2.2); p.z -= (S.v + (dz > CFG.passDz ? S.wz : 0)) * dt;
+    S.v += (tv - S.v) * Math.min(1, dt * 2.2); p.z -= (S.v * (L.hard ? 1 + (S.inp.f ? S.hd.fastK : 0) - (S.inp.s ? S.hd.slowK : 0) : 1) + (dz > CFG.passDz ? S.wz : 0)) * dt;
     const inp = (S.inp.r ? 1 : 0) - (S.inp.l ? 1 : 0);
     S.push *= Math.exp(-2.5 * dt);
     S.vx = inp * CFG.steer + S.wind + S.push; p.x = clamp(p.x + S.vx * dt, -CFG.xMax, CFG.xMax);
@@ -1111,7 +1122,8 @@ function stepHard(dt) {
   const p = sledG.position, hd = S.hd;
   for (const O of S.obs) {
     O.cool = Math.max(0, O.cool - dt);
-    if (O.bird) { O.o.position.x = O.x0 + Math.sin(S.elapsed * 1.1 + O.ph) * 3; for (const [i, w] of O.o.userData.wings.entries()) w.rotation.z = (i ? 1 : -1) * Math.sin(S.elapsed * 12 + O.ph) * .7; }
+    if (O.bird) { const ahead = p.z - O.z; O.o.position.x = ahead > 0 && ahead < 38 ? O.o.position.x + (p.x + Math.sin(S.elapsed * 2 + O.ph) * 2.4 - O.o.position.x) * Math.min(1, dt * 1.1) : O.x0 + Math.sin(S.elapsed * 1.1 + O.ph) * 3;   // とりは ちかづくと ソリの ほうへ よって くる
+      if (ahead > 0 && ahead < 38) O.o.position.y += (p.y + hd.bodyY - O.o.position.y) * Math.min(1, dt * .6); for (const [i, w] of O.o.userData.wings.entries()) w.rotation.z = (i ? 1 : -1) * Math.sin(S.elapsed * 12 + O.ph) * .7; }
     const dx = p.x - O.o.position.x, dz = p.z - O.z, dy = p.y + hd.bodyY - O.o.position.y;
     if (!O.cool && dx * dx + dz * dz + dy * dy < O.r * O.r) {
       O.cool = 2; S.push = (dx >= 0 ? 1 : -1) * hd.push; S.hits = (S.hits || 0) + 1;
@@ -1149,6 +1161,7 @@ function pressAct() {
   SND.click();
   if (k === 'land') doLand();
   else if (k === 'chim') { setAct(null); S.autoWalk = true; }
+  else if (k === 'put') { setAct(null); showMove(false); S.roomCtl = false; roomMark.visible = false; roomSanta.rotation.y = Math.atan2(ROOM_TREE.x - roomSanta.position.x, ROOM_TREE.z - roomSanta.position.z); animSanta(roomSanta, false, 0); S.roomPlace(); }
   else if (k === 'enter') { setAct(null); S.autoWalk = true; S.enterAfter = true; setStatus('サンタさんが えんとつへ あるいて いくよ'); }
   return true;
 }
@@ -1222,9 +1235,9 @@ function roomScene() {
     SND.whoosh();
     tween(.5, k => { roomSanta.position.y = 2.6 * (1 - k); }, () => {
       SND.land(); soot(new V3(RM.x - 1.6, .3, RM.z - 3.1), 14); armsUp(roomSanta, 0);
-      later(.4, () => walkTo(new V3(-1.6, 0, -2.1), .7, () => walkTo(new V3(1.0, 0, -.7), 1.3, () => {
-        roomSanta.rotation.y = Math.atan2(1.75 - 1.0, -1.55 + .7);
-        roomGifts.add(gift); const g0 = new V3(1.25, 1.0, -1.0), g1 = new V3(1.75, 0, -1.55);
+      const place = () => {
+        roomSanta.rotation.y = Math.atan2(ROOM_TREE.x - roomSanta.position.x, ROOM_TREE.z - roomSanta.position.z);
+        roomGifts.add(gift); const g0 = new V3(roomSanta.position.x + .25, 1.0, roomSanta.position.z - .3), g1 = new V3(1.75, 0, -1.55);
         tween(.7, k => { gift.position.lerpVectors(g0, g1, k); gift.position.y += Math.sin(k * Math.PI) * .4; }, () => {
           SND.sparkle(); sparkle(new V3(RM.x + 1.75, .6, RM.z - 1.55), 18);
           toast('🎄 メリークリスマス！', 'good', 2.2);
@@ -1234,9 +1247,27 @@ function roomScene() {
             tween(.5, k => { roomSanta.position.y = 2.8 * k; }, () => { tween(.4, k => S.fireK = k); fade(1, exitScene); }, k => k * k);
           })));
         });
-      })));
+      };
+      // ちょいむず：じぶんで あるいて ツリーの まえで「おく」。そのあいだも じかんは すすむ
+      if (CFG.levels[S.level].roomWalk) later(.4, () => { S.roomCtl = true; S.roomPlace = place; showMove(true); showUpDown(true); setAct('put', false); setStatus('◀▶▲▼ で ツリーの まえの きいろい まるまで あるこう'); });
+      else later(.4, () => walkTo(new V3(-1.6, 0, -2.1), .7, () => walkTo(ROOM_TGT, 1.3, place)));
     }, k => k * k);
   });
+}
+function stepRoomCtl(dt) {
+  const p = roomSanta.position, ix = (S.inp.r ? 1 : 0) - (S.inp.l ? 1 : 0), iz = (S.inp.d ? 1 : 0) - (S.inp.u ? 1 : 0);
+  let mx = ix, mz = iz; const m = Math.hypot(mx, mz) || 1; mx /= m; mz /= m;
+  const v = 3.2 * dt, moving = !!(ix || iz);
+  if (moving) {
+    p.x = clamp(p.x + mx * v, -4.6, 4.6); p.z = clamp(p.z + mz * v, -2.8, 1.4);
+    const dx = p.x - ROOM_TREE.x, dz = p.z - ROOM_TREE.z, dd = Math.hypot(dx, dz);
+    if (dd < .75) { p.x = ROOM_TREE.x + dx / (dd || 1) * .75; p.z = ROOM_TREE.z + dz / (dd || 1) * .75; }   // ツリーには めりこまない
+    roomSanta.rotation.y = Math.atan2(mx, mz); S.stepT = (S.stepT || 0) - dt; if (S.stepT <= 0) { S.stepT = .3; SND.step(); }
+  }
+  animSanta(roomSanta, moving, S.elapsed);
+  const near = Math.hypot(p.x - ROOM_TGT.x, p.z - ROOM_TGT.z) < .75;
+  roomMark.visible = true; roomMark.material.color.set(near ? '#4be37a' : '#ffd84a'); roomMark.scale.setScalar(1 + Math.sin(S.elapsed * 5) * .06);
+  setAct('put', near); if (near && S.statusNear !== 1) { S.statusNear = 1; setStatus('「おく」を おそう'); } if (!near) S.statusNear = 0;
 }
 function exitScene() {
   const H = S.houses[S.hi]; S.mode = 'exit'; snow.visible = true;
@@ -1287,7 +1318,7 @@ function timeUp() {
 }
 function finale(late) {
   S.mode = 'finale'; setAct(null); showMove(false); setWindUI(); S.windBase = 0; S.wind = 0; SND.wind(0);
-  if (late) setStatus('おつかれさま！ メリークリスマス！'); else { setStatus('ぜんぶ とどけたよ！ メリークリスマス！'); SND.fanfare(); toast('🎅 ぜんぶ とどけたよ！', 'good', 3); }
+  if (late) setStatus('おつかれさま！ メリークリスマス！'); else { setStatus('ぜんぶ とどけたよ！ メリークリスマス！'); SND.fanfare(); }
   const k0 = S.skyK || 0;
   for (const m of DECO_WIN) m.color.copy(M.winLit.color);
   const p0 = sledG.position.clone(), p1 = p0.clone().add(new V3(0, 30, -90));
@@ -1374,7 +1405,7 @@ function bindHold(id, key) {
   const off = () => { S.inp[key] = false; b.classList.remove('on'); };
   b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off);
 }
-bindHold('btnL', 'l'); bindHold('btnR', 'r'); bindHold('btnU', 'u'); bindHold('btnD', 'd');
+bindHold('btnL', 'l'); bindHold('btnR', 'r'); bindHold('btnU', 'u'); bindHold('btnD', 'd'); bindHold('btnF', 'f'); bindHold('btnS', 's');
 $('btnAct').addEventListener('pointerdown', e => { e.preventDefault(); SND.init(); pressAct(); });
 addEventListener('keydown', e => {
   if (e.repeat) return;
@@ -1410,7 +1441,7 @@ function step(dt) {
   if (S.phase !== 'play' || S.paused) return;
   S.elapsed += dt; if (S.running) S.playT += dt;
   stepTimers(dt); stepTweens(dt); stepFx(dt);
-  if (S.running && CFG.levels[S.level].hard && !S.timeUp && !(S.hold > 0) && ['fly', 'miss', 'landing', 'roof', 'takeoff'].includes(S.mode)) {
+  if (S.running && CFG.levels[S.level].hard && !S.timeUp && !(S.hold > 0) && (S.roomCtl || ['fly', 'miss', 'landing', 'roof', 'takeoff'].includes(S.mode))) {
     S.timeLeft -= dt; setSky(S.hd.skyMax * clamp(1 - S.timeLeft / S.hd.time, 0, 1));
     S.infoT = (S.infoT || 0) - dt; if (S.infoT <= 0) { S.infoT = .25; updateInfo(); }
     if (S.timeLeft <= 0 && (S.mode === 'fly' || S.mode === 'roof')) timeUp();
@@ -1419,6 +1450,7 @@ function step(dt) {
     if (S.mode === 'load' || S.mode === 'loaded') stepLoad(dt);
     if (S.mode === 'fly') stepFly(dt);
     if (S.mode === 'roof') stepRoof(dt);
+    if (S.mode === 'room' && S.roomCtl) stepRoomCtl(dt);
   }
   const flying = ['fly', 'miss', 'takeoff', 'finale', 'landing'].includes(S.mode);
   for (const d of sledG.userData.deer) animDeer(d, S.elapsed, d.position.x, flying);
@@ -1475,7 +1507,7 @@ window.__game = {
       const H = S.houses[S.hi], p = sledG.position;
       return { phase: S.phase, level: S.level, mode: S.mode, paused: S.paused, running: S.running, hi: S.hi, houses: S.houses.length, delivered: S.delivered,
         mistakes: S.mistakes, stars: S.lastStars, sled: [p.x, p.y, p.z], landX: H && H.land.x, chimX: H && H.chim.x, dz: H && p.z - H.z,
-        act: { ...S.act }, wind: S.wind, sy: S.sy, gy: H && H.gy, bodyY: S.hd.bodyY, timeLeft: S.timeLeft, score: CFG.levels[S.level] && CFG.levels[S.level].hard ? calcScore() : null, perfect: S.perfect, good: S.good, starsGot: S.starsGot, hits: S.hits || 0, santaX: S.santaX, loaded: S.loaded, need: S.need, status: $('status').textContent };
+        act: { ...S.act }, room: [roomSanta.position.x, roomSanta.position.z, ROOM_TGT.x, ROOM_TGT.z], roomCtl: !!S.roomCtl, wind: S.wind, sy: S.sy, gy: H && H.gy, bodyY: S.hd.bodyY, timeLeft: S.timeLeft, score: CFG.levels[S.level] && CFG.levels[S.level].hard ? calcScore() : null, perfect: S.perfect, good: S.good, starsGot: S.starsGot, hits: S.hits || 0, santaX: S.santaX, loaded: S.loaded, need: S.need, status: $('status').textContent };
     },
   },
 };
