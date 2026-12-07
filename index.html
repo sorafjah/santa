@@ -173,7 +173,7 @@ body.padOn #toast{left:60%;max-width:48vw}
 </style>
 </head>
 <body>
-<!-- build: 2026-12-07p -->
+<!-- build: 2026-12-07q -->
 <div id="stage"></div>
 <div id="fade"></div>
 <div id="frost"></div>
@@ -227,7 +227,7 @@ import * as THREE from 'three';
 
 /* ===================== 調整値 ===================== */
 const CFG = {
-  version: 'v2026-12-07p',
+  version: 'v2026-12-07q',
   levels: {
     // houses＝とどける いえの かず、xs＝いえの よこの いち（m）、wind＝かぜの つよさ（m/秒）の はんい、snow＝ゆきの つぶの かず
     // elfMove＝つみこみで こびとが よこに うごく はばの はんぶん（m）
@@ -426,7 +426,7 @@ function canvasTex(w, h, draw) {
 function at(o, x, y, z) { o.position.set(x, y, z); return o; }
 const M = {
   red: mat('#d3302a'), white: mat('#f6f6f2'), black: mat('#222'), skin: mat('#f3c9a8'), gold: mat('#e8b923', { m: .4, r: .4 }),
-  brown: mat('#8a5a34'), dbrown: mat('#4a2e1a'), sack: mat('#9a2f2f'), green: mat('#2f7d46'), dgreen: mat('#1e5a33'),
+  brown: mat('#8a5a34'), dbrown: mat('#4a2e1a'), sack: mat('#f2eee6'), green: mat('#2f7d46'), dgreen: mat('#1e5a33'),
   snow: mat('#f2f6ff', { r: 1 }), wall: mat('#e9dcc5'), wall2: mat('#cfd9e6'), wall3: mat('#e8c9b0'),
   winDark: new THREE.MeshBasicMaterial({ color: '#2a3558' }), winLit: new THREE.MeshBasicMaterial({ color: '#ffd77a' }),
   door: mat('#7a4a2a'), hole: new THREE.MeshBasicMaterial({ color: '#111' }),
