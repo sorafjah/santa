@@ -107,10 +107,42 @@ rt{font-size:.5em;font-weight:400}
   .ctl{width:100px;height:100px;font-size:44px}
   #btnAct{height:90px;font-size:30px;min-width:220px}
 }
+/* ===== スマホ（ここから下は スマホの ときだけ。iPad は かわらない） ===== */
+#rotate{display:none;position:fixed;inset:0;z-index:30;background:#0b1236;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:22px;font-weight:700;text-align:center;line-height:1.6;padding:20px}
+#rotate .big{font-size:64px}
+@media (orientation:portrait) and (max-width:500px){ #rotate{display:flex} }
+@media (orientation:landscape) and (max-height:500px){
+  #info{left:calc(6px + env(safe-area-inset-left,0px));top:calc(6px + env(safe-area-inset-top,0px));padding:3px 10px 5px;min-width:0;border-radius:10px}
+  #infoLv{font-size:11px} #infoProg{font-size:15px;margin-top:0}
+  #status{top:calc(6px + env(safe-area-inset-top,0px));font-size:15px;padding:5px 12px;max-width:44vw;border-radius:10px}
+  #topRight{top:calc(6px + env(safe-area-inset-top,0px));right:calc(6px + env(safe-area-inset-right,0px));gap:6px}
+  .roundBtn{width:44px;height:44px;font-size:20px}
+  #windBox{top:calc(56px + env(safe-area-inset-top,0px));right:calc(6px + env(safe-area-inset-right,0px));width:96px;height:62px;padding:2px 4px;border-radius:10px}
+  #windBox .wl{font-size:11px} #sockWrap{transform:scale(.65);transform-origin:50% 0}
+  .ctl{width:76px;height:76px;font-size:34px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  #btnL{left:calc(14px + env(safe-area-inset-left,0px))} #btnR{right:calc(14px + env(safe-area-inset-right,0px))}
+  #btnAct{height:62px;min-width:170px;font-size:24px;padding:0 18px;bottom:calc(12px + env(safe-area-inset-bottom,0px))} #btnAct .ic{font-size:26px}
+  #toast{font-size:18px;padding:8px 16px;top:40%}
+  .screen{padding:8px}
+  .tMain{font-size:26px} .tSub{font-size:13px;margin:2px 0 8px;line-height:1.5}
+  .lvBtns{flex-direction:row;gap:8px}
+  .lvBtn{flex:1;flex-direction:column;min-height:0;padding:8px;gap:4px;text-align:center;border-radius:14px}
+  .lvBtn .big{font-size:28px;width:auto} .lvBtn .nm{font-size:20px;min-width:0} .lvBtn .ds{font-size:11.5px;line-height:1.45}
+  .sheet{padding:10px 14px;border-radius:14px}
+  .sheet h2{font-size:20px;margin:0} .sheet .lead{font-size:13px;line-height:1.5;margin:0 0 4px}
+  .steps{gap:6px;margin:4px 0 6px} .step{font-size:11px;padding:5px 4px;line-height:1.35}
+  .step .ic{font-size:22px;margin:2px 0} .step b{font-size:13px} .step .no{width:20px;height:20px;line-height:20px;font-size:12px}
+  .mini{font-size:12px;padding:0 5px} .mini.arw{width:24px;height:24px;font-size:12px}
+  .hBox{font-size:11.5px;padding:4px 10px;margin:4px 0;line-height:1.45} .hBox h3{display:none}
+  .step .ic{font-size:19px} .bgmTip{display:none} .sheet .lead{font-size:12.5px}
+  .hFoot{margin-top:5px;gap:8px} .bigBtn{height:44px;min-width:150px;font-size:20px} .bigBtn.sub{min-width:130px;font-size:16px}
+  .resTitle{font-size:20px} .resStars{font-size:38px;margin:0} .resMsg{font-size:15px;margin:0 0 4px} .resTable{font-size:14px} .resTable td{padding:4px 8px}
+  #ver{font-size:9px}
+}
 </style>
 </head>
 <body>
-<!-- build: 2026-12-07c -->
+<!-- build: 2026-12-07d -->
 <div id="stage"></div>
 <div id="fade"></div>
 
@@ -128,6 +160,7 @@ rt{font-size:.5em;font-weight:400}
 </div>
 <div id="toast" class="panel"></div>
 <div id="ver"></div>
+<div id="rotate"><div class="big">📱↻</div>スマホを よこむきに してね</div>
 
 <div id="title" class="screen">
   <div class="tCard">
@@ -157,7 +190,7 @@ import * as THREE from 'three';
 
 /* ===================== 調整値 ===================== */
 const CFG = {
-  version: 'v2026-12-07c',
+  version: 'v2026-12-07d',
   levels: {
     // houses＝とどける いえの かず、xs＝いえの よこの いち（m）、wind＝かぜの つよさ（m/秒）の はんい、snow＝ゆきの つぶの かず
     // elfMove＝つみこみで こびとが よこに うごく はばの はんぶん（m）
@@ -210,6 +243,9 @@ document.addEventListener('touchmove', e => {
 document.addEventListener('contextmenu', e => e.preventDefault());
 
 const $ = id => document.getElementById(id);
+// スマホかどうか（CSS の @media と おなじ じょうけん）
+const MQ_PHONE_L = matchMedia('(orientation:landscape) and (max-height:500px)');
+const MQ_PHONE_P = matchMedia('(orientation:portrait) and (max-width:500px)');
 $('ver').textContent = CFG.version;
 const V3 = THREE.Vector3;
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -775,7 +811,7 @@ function showHelp(open) {
     : 'おうちを <b>とおりすぎて</b> しまったら、もういちど やりなおし。とおりすぎたり、まちがえたり しないと ★が 3つ もらえるよ。';
   $('helpSheet').innerHTML = `<h2>${h.title}</h2><div class="lead">${h.lead}</div>
     <div class="steps">${h.steps.map((s, i) => `<div class="step"><span class="no">${i + 1}</span><span class="ic">${s[0]}</span>${s[1]}<br>${s[2]}</div>`).join('')}</div>
-    <div class="hBox"><h3>💡 ポイント</h3>${tip}<br>🎵 ボタンで おんがくを けしたり だしたり できるよ。</div>
+    <div class="hBox"><h3>💡 ポイント</h3>${tip}<span class="bgmTip"><br>🎵 ボタンで おんがくを けしたり だしたり できるよ。</span></div>
     <div class="hFoot"><button class="bigBtn sub" id="hTitle">レベルを えらぶ</button><button class="bigBtn" id="hStart">${S.running ? 'つづける' : 'はじめる'}</button></div>`;
   $('help').hidden = false; S.paused = true; S.inp.l = S.inp.r = false;
   $('hStart').onclick = () => { SND.init(); SND.click(); showHelp(false); };
@@ -822,7 +858,7 @@ function setupLoad() {
   S.mode = 'load'; snow.visible = false;
   sledG.position.copy(SLED_WS); sledG.rotation.set(0, 0, 0);
   sledG.userData.sack.scale.setScalar(.45);
-  camera.position.set(WS.x + .3, 2.7, WS.z + 7.4); camera.lookAt(WS.x + .5, 1.35, WS.z - .6);
+  camera.position.set(WS.x + .3, 2.7, WS.z + (MQ_PHONE_L.matches ? 5.4 : 7.4)); camera.lookAt(WS.x + .5, 1.35, WS.z - .6);   // スマホ よこは よこはばが ひろいので ちかよる
   S.need = S.houses.length; S.loaded = 0;
   const cols = ['#2f9e5b', '#3f8fe0', '#e0762b', '#9b59d0', '#d6372c'];
   for (let i = 0; i < S.need; i++) {
@@ -1199,7 +1235,7 @@ function loop(now) {
   requestAnimationFrame(loop);
   let dt = (now - last) / 1000; last = now;
   dt = Math.min(1 / 30, Math.max(0, dt));   // 120Hzでも 30fpsでも おなじ はやさ（1/30で クランプ）
-  if (!manual) step(dt);
+  if (!manual && !MQ_PHONE_P.matches) step(dt);   // スマホ たてむきの あいだは とめる
   skyG.position.copy(camera.position);
   renderer.render(scene, camera);
 }
