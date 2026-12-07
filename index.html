@@ -31,7 +31,7 @@ rt{font-size:.5em;font-weight:400}
 #infoLv{font-size:15px;color:var(--muted)}
 #infoProg{font-size:22px;font-weight:700;margin-top:3px;line-height:1.5}
 .chip{display:inline-block;width:22px;height:22px;border-radius:5px;vertical-align:-4px;border:2px solid #fff;margin-right:4px}
-#status{position:absolute;left:50%;top:auto;bottom:calc(142px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:60vw;text-align:center;padding:10px 22px;font-size:24px;font-weight:700;pointer-events:none;
+#status{position:absolute;left:50%;top:auto;transform:translateX(-50%);max-width:60vw;text-align:center;padding:10px 22px;font-size:24px;font-weight:700;pointer-events:none;
   max-width:min(620px,54vw);text-align:center;line-height:1.5}
 #topRight{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));display:flex;gap:10px}
 .roundBtn{width:60px;height:60px;border-radius:30px;border:2px solid var(--line);background:var(--panel);font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0}
@@ -50,10 +50,19 @@ rt{font-size:.5em;font-weight:400}
   font-size:54px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 rgba(0,0,0,.4);padding:0;color:#fff}
 #btnL{left:calc(26px + env(safe-area-inset-left,0px))}
 #btnR{right:calc(26px + env(safe-area-inset-right,0px))}
-/* ちょいむず：◀▶は ひだりに ならべ、▲▼を みぎに */
-#hud.hard #btnR{right:auto;left:calc(166px + env(safe-area-inset-left,0px))}
-#btnU,#btnD{right:calc(26px + env(safe-area-inset-right,0px))}
-#btnU{bottom:calc(162px + env(safe-area-inset-bottom,0px))}
+/* ふつう・ちょいむず：◀▶▲▼を ぜんぶ ひだりに じゅうじに ならべる */
+#hud.hard #btnL{bottom:calc(127px + env(safe-area-inset-bottom,0px))}
+#hud.hard #btnR{right:auto;left:calc(256px + env(safe-area-inset-left,0px));bottom:calc(127px + env(safe-area-inset-bottom,0px))}
+#btnU,#btnD{left:calc(141px + env(safe-area-inset-left,0px))}
+#btnU{bottom:calc(232px + env(safe-area-inset-bottom,0px))}
+/* ぶんしょうは「はいる」ボタンの ばしょ。ボタンが でて いる ときは その うえ。じゅうじキーが でて いる ときは みぎに よける */
+#status{bottom:calc(26px + env(safe-area-inset-bottom,0px))}
+body.actOn #status{bottom:calc(142px + env(safe-area-inset-bottom,0px))}
+#toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+body.actOn #toast{bottom:calc(256px + env(safe-area-inset-bottom,0px))}
+body.padOn #status{left:60%;max-width:44vw}
+body.padOn #toast{left:60%;max-width:48vw}
+#frost{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,255,255,.25) 30%,rgba(245,250,255,.95) 100%)}
 .ctl.on{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.4);background:rgba(70,110,200,.95)}
 #btnAct{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom,0px));min-width:250px;height:104px;border-radius:52px;border:4px solid #fff;
   background:#8b97b5;color:#fff;font-size:36px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 30px;box-shadow:0 6px 0 rgba(0,0,0,.4);white-space:nowrap}
@@ -62,7 +71,7 @@ rt{font-size:.5em;font-weight:400}
 .glow{border-color:#ffe066!important;animation:glow 1s ease-in-out infinite}
 @keyframes glow{0%,100%{box-shadow:0 6px 0 rgba(0,0,0,.35),0 0 0 0 rgba(255,214,80,0)}50%{box-shadow:0 6px 0 rgba(0,0,0,.35),0 0 32px 12px rgba(255,214,80,.95)}}
 
-#toast{position:fixed;left:50%;top:auto;bottom:calc(256px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:4;padding:14px 26px;font-size:28px;font-weight:700;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;max-width:86vw;line-height:1.5}
+#toast{position:fixed;left:50%;top:auto;transform:translateX(-50%);z-index:4;padding:14px 26px;font-size:28px;font-weight:700;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;max-width:86vw;line-height:1.5}
 #toast.show{opacity:1}
 #toast.bad{border-color:#ffb3a8;color:#ffe3de}
 #toast.good{border-color:#8fe0ad;color:#dcffe5}
@@ -109,7 +118,7 @@ rt{font-size:.5em;font-weight:400}
 .resTable td:last-child{text-align:right;font-weight:700}
 @media (max-height:700px){
   .ctl{width:100px;height:100px;font-size:44px}
-  #hud.hard #btnR{left:calc(140px + env(safe-area-inset-left,0px))} #btnU{bottom:calc(138px + env(safe-area-inset-bottom,0px))}
+  #hud.hard #btnL,#hud.hard #btnR{bottom:calc(110px + env(safe-area-inset-bottom,0px))} #hud.hard #btnR{left:calc(218px + env(safe-area-inset-left,0px))} #btnU,#btnD{left:calc(122px + env(safe-area-inset-left,0px))} #btnU{bottom:calc(198px + env(safe-area-inset-bottom,0px))}
   #btnAct{height:90px;font-size:30px;min-width:220px}
 }
 /* ===== スマホ（ここから下は スマホの ときだけ。iPad は かわらない） ===== */
@@ -119,17 +128,19 @@ rt{font-size:.5em;font-weight:400}
 @media (orientation:landscape) and (max-height:500px){
   #info{left:calc(6px + env(safe-area-inset-left,0px));top:calc(6px + env(safe-area-inset-top,0px));padding:3px 10px 5px;min-width:0;border-radius:10px}
   #infoLv{font-size:11px} #infoProg{font-size:15px;margin-top:0}
-  #status{top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:15px;padding:5px 12px;max-width:50vw;border-radius:10px}
+  #status{top:auto;font-size:15px;padding:5px 12px;max-width:50vw;border-radius:10px}
   #topRight{top:calc(6px + env(safe-area-inset-top,0px));right:calc(6px + env(safe-area-inset-right,0px));gap:6px}
   .roundBtn{width:44px;height:44px;font-size:20px}
   #windBox{top:calc(56px + env(safe-area-inset-top,0px));right:calc(6px + env(safe-area-inset-right,0px));width:96px;height:82px;padding:2px 4px;border-radius:10px}
   #windBox .wl{font-size:11px} #sockWrap{transform:scale(.65);transform-origin:50% 0} #windArw{font-size:26px!important} #windTx{font-size:11px!important}
   .ctl{width:76px;height:76px;font-size:34px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
   #btnL{left:calc(14px + env(safe-area-inset-left,0px))} #btnR{right:calc(14px + env(safe-area-inset-right,0px))}
-  #hud.hard #btnR{left:calc(100px + env(safe-area-inset-left,0px))} #btnU,#btnD{right:calc(14px + env(safe-area-inset-right,0px))} #btnU{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  #hud.hard #btnL,#hud.hard #btnR{bottom:calc(76px + env(safe-area-inset-bottom,0px))} #hud.hard #btnR{left:calc(158px + env(safe-area-inset-left,0px))} #btnU,#btnD{left:calc(86px + env(safe-area-inset-left,0px))} #btnU{bottom:calc(142px + env(safe-area-inset-bottom,0px))}
+  #status{bottom:calc(12px + env(safe-area-inset-bottom,0px))} body.actOn #status{bottom:calc(84px + env(safe-area-inset-bottom,0px))} body.actOn #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+  body.padOn #status{left:62%;max-width:46vw} body.padOn #toast{left:62%;max-width:50vw}
   #hud.hard #windBox{top:calc(56px + env(safe-area-inset-top,0px))}
   #btnAct{height:62px;min-width:170px;font-size:24px;padding:0 18px;bottom:calc(12px + env(safe-area-inset-bottom,0px))} #btnAct .ic{font-size:26px}
-  #toast{font-size:18px;padding:8px 16px;top:auto;bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+  #toast{font-size:18px;padding:8px 16px;top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   .screen{padding:8px}
   .tMain{font-size:26px} .tSub{font-size:13px;margin:2px 0 8px;line-height:1.5}
   .lvBtns{flex-direction:row;gap:8px}
@@ -149,9 +160,10 @@ rt{font-size:.5em;font-weight:400}
 </style>
 </head>
 <body>
-<!-- build: 2026-12-07l -->
+<!-- build: 2026-12-07m -->
 <div id="stage"></div>
 <div id="fade"></div>
+<div id="frost"></div>
 
 <div id="hud" hidden>
   <div id="info" class="panel"><div id="infoLv"></div><div id="infoProg"></div></div>
@@ -199,7 +211,7 @@ import * as THREE from 'three';
 
 /* ===================== 調整値 ===================== */
 const CFG = {
-  version: 'v2026-12-07l',
+  version: 'v2026-12-07m',
   levels: {
     // houses＝とどける いえの かず、xs＝いえの よこの いち（m）、wind＝かぜの つよさ（m/秒）の はんい、snow＝ゆきの つぶの かず
     // elfMove＝つみこみで こびとが よこに うごく はばの はんぶん（m）
@@ -872,13 +884,14 @@ const ACT = {
 function setAct(kind, ready) {
   S.act.kind = kind; S.act.ready = !!ready;
   const b = $('btnAct');
+  document.body.classList.toggle('actOn', !!kind);
   if (!kind) { b.hidden = true; return; }
   const a = ACT[kind]; const html = `<span class="ic">${a.ic}</span>${a.tx}`;
   if (b.dataset.k !== kind) { b.innerHTML = html; b.dataset.k = kind; }
   b.hidden = false; b.classList.toggle('ready', !!ready); b.classList.toggle('glow', !!ready);
 }
 function showMove(on) { $('btnL').hidden = $('btnR').hidden = !on; if (!on) { S.inp.l = S.inp.r = false; $('btnL').classList.remove('on', 'glow'); $('btnR').classList.remove('on', 'glow'); showUpDown(false); } }
-function showUpDown(on) { $('btnU').hidden = $('btnD').hidden = !on; if (!on) { S.inp.u = S.inp.d = false; $('btnU').classList.remove('on'); $('btnD').classList.remove('on'); } }
+function showUpDown(on) { $('btnU').hidden = $('btnD').hidden = !on; document.body.classList.toggle('padOn', !!on); if (!on) { S.inp.u = S.inp.d = false; $('btnU').classList.remove('on'); $('btnD').classList.remove('on'); } }
 function setWindUI() {
   const L = CFG.levels[S.level]; const show = S.phase === 'play' && L && L.wind[1] > 0 && ['fly', 'landing', 'roof', 'takeoff'].includes(S.mode);
   $('windBox').hidden = !show; if (!show) return;
@@ -921,7 +934,7 @@ function resetLevel() {
   for (const g of ELVES) { SHOP.remove(g.e); SHOP.remove(g.sh); } ELVES.length = 0;
   for (const c of [...roomGifts.children]) roomGifts.remove(c);
   S.hi = 0; S.delivered = 0; S.mistakes = 0; S.score = 0; S.perfect = 0; S.good = 0; S.starsGot = 0; S.push = 0; S.hits = 0; S.timeLeft = 0; S.timeUp = false; S.playT = 0; S.busy = false; S.running = false; S.loaded = 0; S.wind = 0; S.walking = 0;
-  S.fadeK = S.fadeT = 0; $('fade').style.opacity = 0;
+  S.fadeK = S.fadeT = 0; $('fade').style.opacity = 0; S.frost = S.frostK = S.wob = 0; $('frost').style.opacity = 0;
   setAct(null); showMove(false); cursor.visible = false;
   seatSanta(); sledG.rotation.set(0, 0, 0); sledG.scale.setScalar(1);
   setSky(0); for (const m of DECO_WIN) m.color.copy(M.winDark.color);
@@ -1008,7 +1021,7 @@ function tapGift(E) {
 }
 function loadDone() {
   S.mode = 'loaded'; updateInfo();
-  setStatus('じゅんび OK！ しゅっぱつ！'); toast('🎅 じゅんび OK！ しゅっぱつ！', 'good', 1.8); SND.bells();
+  setStatus('🎅 じゅんび OK！'); SND.bells();
   later(1.8, () => fade(1, () => { setupFly(); startFly(); fade(0); }));
 }
 
@@ -1022,7 +1035,7 @@ function setupFly() {
 }
 function startFly() {
   S.mode = 'fly'; S.v = CFG.levels[S.level].fast * .6; nextHouse(true);
-  toast('🎅 しゅっぱつ！', 'good', 1.4); SND.bells();
+  if (!(CFG.levels[S.level].wind[1] > 0)) toast('🎅 しゅっぱつ！', 'good', 1.4); SND.bells();   // かぜの ある レベルは かぜの おしらせ だけ
 }
 function nextHouse(first) {
   const H = S.houses[S.hi]; S.windBase = H.wind; S.hold = 0; S.wy = S.wz = 0;
@@ -1075,7 +1088,8 @@ function stepFly(dt) {
     cursorMat.color.set(ok ? '#4be37a' : '#58b8ff');
     cursor.position.set(p.x, H.ry + .3, p.z);
   }
-  sledG.rotation.z = lerp(sledG.rotation.z, -S.vx * .05, Math.min(1, dt * 4));
+  sledG.rotation.z = lerp(sledG.rotation.z, -S.vx * .05, Math.min(1, dt * 4)) + (S.wob > 0 ? Math.sin(S.elapsed * 40) * .12 * S.wob : 0);
+  if (S.wob > 0) S.wob = Math.max(0, S.wob - dt * 1.2);
   sledG.position.y = L.hard ? S.sy : CFG.flyY + Math.sin(S.elapsed * 2) * .15;
   SND.wind(Math.abs(S.wind) * .04);
 }// かぜの しゅるい：みぎから／ひだりから／したから／うしろから／むふう
@@ -1101,7 +1115,8 @@ function stepHard(dt) {
     const dx = p.x - O.o.position.x, dz = p.z - O.z, dy = p.y + hd.bodyY - O.o.position.y;
     if (!O.cool && dx * dx + dz * dz + dy * dy < O.r * O.r) {
       O.cool = 2; S.push = (dx >= 0 ? 1 : -1) * hd.push; S.hits = (S.hits || 0) + 1;
-      SND.bump(); toast(O.bird ? '🐦 わっ！ とりに ぶつかった' : '☁️ ゆきぐもに はいっちゃった', 'bad', 1.2);
+      SND.bump(); if (O.bird) toast('🐦 わっ！ とりに ぶつかった', 'bad', 1.2); else S.frost = 1;   // くもは もじなし：がめんが まっしろに くもって ソリが ゆれる
+      S.wob = 1;
       sparkle(new V3(p.x, p.y + .5, p.z), 10, O.bird ? '#c9d0e0' : '#ffffff');
     }
   }
@@ -1415,6 +1430,7 @@ function step(dt) {
   if (ROOM.userData.fire) { const f = ROOM.userData.fire, fk = Math.max(.001, S.fireK ?? 1); f.scale.set(fk, fk * (1 + Math.sin(S.elapsed * 13) * .15), fk); ROOM.userData.fireL.intensity = 8 + fk * (17 + Math.sin(S.elapsed * 17) * 4); }
   { const p = roomSanta.position, k = clamp(1 - p.y / 1.5, 0, 1); roomShadow.visible = roomSanta.visible && k > 0; roomShadow.position.set(p.x, .03, p.z); roomShadow.scale.setScalar(1.1 * (.5 + .5 * k)); }   // へやの サンタさんの かげ（たかいと ちいさく）
   if (snow.visible) stepSnow(dt);
+  if (S.frost > 0 || S.frostK) { S.frost = Math.max(0, (S.frost || 0) - dt * .8); S.frostK = S.frost; $('frost').style.opacity = Math.min(1, S.frost * 1.4).toFixed(3); }
   setWindUI();
   stepCam(dt);
   S.fadeK += clamp(S.fadeT - S.fadeK, -(S.fadeSp || 2) * dt, (S.fadeSp || 2) * dt); $('fade').style.opacity = S.fadeK.toFixed(3);
