@@ -136,13 +136,13 @@ rt{font-size:.5em;font-weight:400}
   .hBox{font-size:11.5px;padding:4px 10px;margin:4px 0;line-height:1.45} .hBox h3{display:none}
   .step .ic{font-size:19px} .bgmTip{display:none} .sheet .lead{font-size:12.5px}
   .hFoot{margin-top:5px;gap:8px} .bigBtn{height:44px;min-width:150px;font-size:20px} .bigBtn.sub{min-width:130px;font-size:16px}
-  .resTitle{font-size:20px} .resStars{font-size:38px;margin:0} .resMsg{font-size:15px;margin:0 0 4px} .resTable{font-size:14px} .resTable td{padding:4px 8px}
+  .resTitle{font-size:18px} .resStars{font-size:30px;margin:0} .resMsg{font-size:14px;margin:0 0 2px} .resTable{font-size:12.5px} .resTable td{padding:2px 8px}
   #ver{font-size:9px}
 }
 </style>
 </head>
 <body>
-<!-- build: 2026-12-07e -->
+<!-- build: 2026-12-07f -->
 <div id="stage"></div>
 <div id="fade"></div>
 
@@ -169,7 +169,7 @@ rt{font-size:.5em;font-weight:400}
     <div class="lvBtns">
       <button class="lvBtn lv1" data-lv="1"><span class="big">🛷</span><span class="nm"><small>レベル 1</small><b>かんたん</b></span><span class="ds">ソリは じどうで おうちの うえへ。ひかる ボタンを おして、えんとつから プレゼントを とどけよう。</span></button>
       <button class="lvBtn lv2" data-lv="2"><span class="big">🎁</span><span class="nm"><small>レベル 2</small><b>ふつう</b></span><span class="ds">こびとから プレゼントを うけとって しゅっぱつ。ソリを うごかして、やねの わっかに おりよう。</span></button>
-      <button class="lvBtn lv3" data-lv="3"><span class="big">🌬️</span><span class="nm"><small>レベル 3</small><b>ちょいムズ</b></span><span class="ds">こびとたちが うごきまわるよ。そらでは かぜに ながされないように きをつけて！</span></button>
+      <button class="lvBtn lv3" data-lv="3"><span class="big">🌬️</span><span class="nm"><small>レベル 3</small><b>ちょいムズ</b></span><span class="ds">あさまでに 7けん！ かぜ・くも・とりを よけて、ほしを あつめよう。とくてんと ランクで きそうよ。</span></button>
     </div>
   </div>
 </div>
@@ -190,16 +190,26 @@ import * as THREE from 'three';
 
 /* ===================== 調整値 ===================== */
 const CFG = {
-  version: 'v2026-12-07e',
+  version: 'v2026-12-07f',
   levels: {
     // houses＝とどける いえの かず、xs＝いえの よこの いち（m）、wind＝かぜの つよさ（m/秒）の はんい、snow＝ゆきの つぶの かず
     // elfMove＝つみこみで こびとが よこに うごく はばの はんぶん（m）
     // fast＝ふつうの はやさ、slow＝いえの ちかくの はやさ（m/秒）、tol＝わっかと ソリの ずれが これより ちいさいと おりられる（m）
     1: { name: 'かんたん',   houses: 4, xs: [-3, 3, -2, 3],      auto: true,  wind: [0, 0],     snow: 700,  fast: 10, slow: 3,   tol: 99,  load: false, elfMove: 0,  arrowHint: false },
     2: { name: 'ふつう',     houses: 5, xs: [-5, 4, -3, 5, -1],  auto: false, wind: [0, 0],     snow: 1400, fast: 10, slow: 3.2, tol: 1.6, load: true, elfMove: 0,   arrowHint: true },
-    3: { name: 'ちょいムズ', houses: 5, xs: [-6, 5, -4, 6, -2],  auto: false, wind: [1.3, 2.2], snow: 2000, fast: 11, slow: 4.2, tol: 1.3, load: true, elfMove: .5,  arrowHint: false },
+    3: { name: 'ちょいムズ', houses: 7, xs: [-6, 5, -4, 6, -2, 4, -5], spacing: 80, hard: true,  auto: false, wind: [1.3, 2.2], snow: 2000, fast: 11, slow: 4.2, tol: 1.3, load: true, elfMove: .5,  arrowHint: false },
   },
-  firstZ: -70, spacing: 62,      // さいしょの いえの z と、いえと いえの あいだ（m）
+  firstZ: -70, spacing: 62,      // さいしょの いえの z と、いえと いえの あいだ（m）。レベルに spacing が あれば そちらを つかう
+  // ちょいムズだけの ゲーム要素
+  hard: {
+    timeLimit: 125,              // あさが くるまでの 秒数（そらを とんでいる・やねの うえの じかんだけ へる。えんとつの なかは とまる）
+    pts: { house: 50, perfect: 30, good: 15, star: 10, sec: 1 },   // とくてん（sec＝ぜんぶ とどけたときの のこり1秒ごと）
+    perfect: .35, good: .75,     // わっかの まんなかからの ずれ（m）が これより ちいさいと パーフェクト／グッド
+    rank: [680, 480],            // この てん いじょうで ゴールド（★3）／シルバー（★2）、それより したは ブロンズ（★1）
+    starOff: 3.8, starR: 1.7,    // ほしを みちから ずらす はば、とれる きょり
+    cloudR: 2.4, birdR: 1.5, push: 6.5,   // くも・とりに あたる きょりと、ながされる はやさ（m/秒）
+    skyMax: .5,                  // じかんぎれ まぎわの そらの あかるさ（1で あさ）
+  },
   startZ: 20,                    // ソリの スタート z
   flyY: 15,                      // とぶ たかさ
   steer: 5.2,                    // ◀▶で よこに うごく はやさ（m/秒）
@@ -335,6 +345,7 @@ const SND = (() => {
     pick() { tone(660, 0, .1, 'triangle', .12); tone(990, .08, .16, 'triangle', .12); },
     sparkle() { [1319, 1568, 2093, 2637].forEach((f, i) => tone(f, i * .06, .3, 'sine', .07)); },
     chime() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .1, .6, 'sine', .1)); },
+    bump() { tone(220, 0, .25, 'triangle', .14, 110); noise(.3, 500, .16); },
     bad() { tone(392, 0, .2, 'triangle', .12); tone(330, .18, .3, 'triangle', .12); },
     fanfare() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * .13, i === 5 ? .8 : .28, 'triangle', .14)); },
     wind(v) { if (!ac) return; windGain.gain.setTargetAtTime(Math.min(.12, v), ac.currentTime, .2); },
@@ -593,7 +604,7 @@ const DECO_WIN = [];
 {
   const ground = mesh(new THREE.PlaneGeometry(420, 900), mat('#e6ecf8', { r: 1 })); ground.rotation.x = -Math.PI / 2; at(ground, 0, 0, -250); TOWN.add(ground);
   const r = rng(7), roofs = ['#8c3b3b', '#3b5a8c', '#5a7a4a', '#8c6a3b', '#6a4a7a', '#4a4a5a'], walls = [M.wall, M.wall2, M.wall3];
-  for (let z = 40; z > -520; z -= 13) {
+  for (let z = 40; z > -640; z -= 13) {
     for (const side of [-1, 1]) {
       if (r() < .15) continue;
       const x = side * (19 + r() * 6), W = 6 + r() * 4, D = 5 + r() * 2, H = 3.5 + r() * 3;
@@ -603,13 +614,9 @@ const DECO_WIN = [];
       if (r() < .6) { const h2 = makeHouse({ W: 6, D: 5, H: 3.6 + r() * 2, R: 2, roof: roofs[(r() * roofs.length) | 0], wall: walls[(r() * 3) | 0], lit: r() < .5, ownWin: true }); at(h2, side * (33 + r() * 20), 0, z + r() * 6); TOWN.add(h2); if (h2.userData.wmat.color.getHexString() !== 'ffd77a') DECO_WIN.push(h2.userData.wmat); }
     }
   }
-  for (let i = 0; i < 9; i++) {
-    const zMid = CFG.firstZ - (i - .5) * CFG.spacing;
-    for (let k = 0; k < 3; k++) { const t = makeTree(3 + r() * 2.5, 1.2 + r() * .6); at(t, (r() - .5) * 22, 0, zMid + (r() - .5) * 14); TOWN.add(t); }
-  }
-  for (let i = 0; i < 40; i++) { const t = makeTree(4 + r() * 4, 1.6 + r()); const s = r() < .5 ? -1 : 1; at(t, s * (26 + r() * 50), 0, 30 - r() * 540); TOWN.add(t); }
+  for (let i = 0; i < 50; i++) { const t = makeTree(4 + r() * 4, 1.6 + r()); const s = r() < .5 ? -1 : 1; at(t, s * (26 + r() * 50), 0, 30 - r() * 660); TOWN.add(t); }
   const mt = mat('#9aa6c8', { r: 1 });
-  for (let i = 0; i < 9; i++) { const m = at(mesh(new THREE.ConeGeometry(60 + r() * 40, 70 + r() * 50, 8), mt), -320 + i * 80 + r() * 30, 30, -620 - r() * 60); TOWN.add(m); const pr = m.geometry.parameters, c = at(mesh(new THREE.ConeGeometry(pr.radius * 30 / pr.height * 1.04, 30, 8), M.snow), m.position.x, m.position.y + pr.height / 2 - 14.6, m.position.z); TOWN.add(c); }
+  for (let i = 0; i < 9; i++) { const m = at(mesh(new THREE.ConeGeometry(60 + r() * 40, 70 + r() * 50, 8), mt), -320 + i * 80 + r() * 30, 30, -780 - r() * 60); TOWN.add(m); const pr = m.geometry.parameters, c = at(mesh(new THREE.ConeGeometry(pr.radius * 30 / pr.height * 1.04, 30, 8), M.snow), m.position.x, m.position.y + pr.height / 2 - 14.6, m.position.z); TOWN.add(c); }
 }
 // とどけさきの いえ（レベルごとに つくりなおす）
 const ROUTE = new THREE.Group(); scene.add(ROUTE);
@@ -622,12 +629,28 @@ const starMarkGeo = (() => {
 })();
 const cursorMat = new THREE.MeshBasicMaterial({ color: '#58b8ff', transparent: true, opacity: .85, depthWrite: false });
 const cursor = mesh(new THREE.RingGeometry(.55, .85, 28), cursorMat); cursor.rotation.x = -Math.PI / 2; cursor.visible = false; scene.add(cursor);
+function makeCloud() {
+  const g = new THREE.Group(), m1 = mat('#8d93a8', { r: 1 }), m2 = mat('#b9bed0', { r: 1 });
+  [[0, 0, 0, 1.4], [1.2, -.2, .2, 1.0], [-1.2, -.2, -.1, 1.05], [.5, .6, 0, .95], [-.6, .5, .2, .85]].forEach(([x, y, z, r], i) => g.add(at(sph(r, i < 3 ? m1 : m2, 12), x, y, z)));
+  for (let i = 0; i < 6; i++) g.add(at(sph(.07, M.snow, 6), (Math.random() - .5) * 2.4, -1.3 - Math.random() * .8, (Math.random() - .5) * 1.2));
+  return g;
+}
+function makeBird() {
+  const g = new THREE.Group(), bm = mat('#2b2f3a'), wm = mat('#3c4252');
+  const body = sph(.32, bm, 10); body.scale.set(1, .8, 1.6); g.add(body);
+  g.add(at(sph(.2, bm, 10), 0, .12, -.48));
+  const beak = at(mesh(new THREE.ConeGeometry(.07, .22, 6), mat('#f2b400')), 0, .1, -.72); beak.rotation.x = -Math.PI / 2; g.add(beak);
+  for (const s of [-1, 1]) g.add(at(sph(.045, M.white, 6), s * .1, .2, -.62));
+  const wings = [];
+  for (const s of [-1, 1]) { const p = at(new THREE.Group(), s * .25, .08, 0); p.add(at(box(.9, .05, .45, wm), s * .45, 0, 0)); g.add(p); wings.push(p); }
+  g.scale.setScalar(1.5); g.userData.wings = wings; return g;
+}
 function buildRoute(lv) {
   for (const c of [...ROUTE.children]) ROUTE.remove(c);
   const L = CFG.levels[lv], roofs = shuffle(ROOFS.slice());
   S.houses = [];
   for (let i = 0; i < L.houses; i++) {
-    const x = L.xs[i], z = CFG.firstZ - i * CFG.spacing, side = (i % 2 ? -1 : 1) * (x > 0 ? -1 : 1);
+    const x = L.xs[i], z = CFG.firstZ - i * (L.spacing || CFG.spacing), side = (i % 2 ? -1 : 1) * (x > 0 ? -1 : 1);
     const rf = roofs[i % roofs.length];
     const h = makeHouse({ roof: rf.color, ownWin: true, lit: false, wall: [M.wall, M.wall2, M.wall3][i % 3] }); at(h, x, 0, z); ROUTE.add(h);
     const ry = h.userData.ridgeY;
@@ -639,6 +662,27 @@ function buildRoute(lv) {
     const ring = mesh(new THREE.TorusGeometry(1.0, .12, 8, 32), ringMat); ring.rotation.x = Math.PI / 2; at(ring, land.x, ry + .25, z); ROUTE.add(ring);
     const beam = mesh(starMarkGeo, starMarkMat); beam.scale.setScalar(1.3); at(beam, land.x, ry + 4.2, z); beam.userData.y0 = ry + 4.2; ROUTE.add(beam);   // わっかの うえで まわる ほし（めじるし）
     S.houses.push({ i, x, z, side, ry, land, chim, g: h, ring, beam, roof: rf, done: false, wind: 0 });
+  }
+  // いえと いえの あいだの き（レベルごとに いえの かんかくが ちがうので ここで つくる）
+  { const r = rng(11), sp = L.spacing || CFG.spacing;
+    for (let i = 0; i <= L.houses; i++) { const zMid = CFG.firstZ - (i - .5) * sp; for (let k = 0; k < 3; k++) { const t = makeTree(3 + r() * 2.5, 1.2 + r() * .6); at(t, (r() - .5) * 22, 0, zMid + (r() - .5) * 14); ROUTE.add(t); } } }
+  S.obs = []; S.bonus = [];
+  if (L.hard) {
+    const hd = CFG.hard;
+    S.houses.forEach((H, i) => {
+      const P = i ? S.houses[i - 1] : null;
+      const xA = P ? P.land.x : 0, zA = P ? P.z - 14 : CFG.startZ - 14, xB = H.land.x, zB = H.z + CFG.slowZone + 4;
+      const at_ = t => [lerp(xA, xB, t), lerp(zA, zB, t)];
+      const sd = Math.random() < .5 ? -1 : 1;
+      const [ox, oz] = at_(.5), bird = i % 2 === 1;
+      const o = bird ? makeBird() : makeCloud(); at(o, ox, CFG.flyY + .3, oz); ROUTE.add(o);
+      S.obs.push({ o, x0: ox, z: oz, bird, r: bird ? hd.birdR : hd.cloudR, ph: Math.random() * 6, cool: 0 });
+      for (const t of [.22, .5, .78]) {
+        const [bx, bz] = at_(t), off = t === .5 ? hd.starOff : hd.starOff * .55;
+        const st = mesh(starMarkGeo, starMarkMat); st.scale.setScalar(.45); at(st, clamp(bx + sd * off, -CFG.xMax, CFG.xMax), CFG.flyY + .4, bz); ROUTE.add(st);
+        S.bonus.push({ o: st, got: false });
+      }
+    });
   }
   if (L.wind[1] > 0) for (const H of S.houses) H.wind = (Math.random() < .5 ? -1 : 1) * (L.wind[0] + Math.random() * (L.wind[1] - L.wind[0]));
 }
@@ -759,6 +803,11 @@ function toast(html, kind = '', sec = 2.4) {
 }
 const LVNAME = { 1: 'レベル1 かんたん', 2: 'レベル2 ふつう', 3: 'レベル3 ちょいムズ' };
 function chipOf(H) { return `<span class="chip" style="background:${H.roof.color}"></span>`; }
+function calcScore() {
+  const P = CFG.hard.pts, all = S.delivered === S.houses.length;
+  const r = { house: S.delivered * P.house, perfect: S.perfect * P.perfect, good: S.good * P.good, star: S.starsGot * P.star, time: all ? Math.max(0, Math.floor(S.timeLeft)) * P.sec : 0 };
+  r.total = r.house + r.perfect + r.good + r.star + r.time; return r;
+}
 function updateInfo() {
   $('infoLv').textContent = LVNAME[S.level] || '';
   let h = '';
@@ -766,6 +815,10 @@ function updateInfo() {
     h = `🎁 うけとった ${S.loaded} / ${S.need}`;
   } else {
     h = `🏠 とどけた ${S.delivered} / ${S.houses.length}`;
+    if (CFG.levels[S.level] && CFG.levels[S.level].hard) {
+      const t = Math.max(0, Math.ceil(S.timeLeft));
+      h = `🏠 ${S.delivered} / ${S.houses.length}　🏅 ${calcScore().total}てん<br><span style="color:${t <= 20 ? '#ff9a8a' : '#ffe39a'}">🌅 あさまで ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}</span>`;
+    }
   }
   $('infoProg').innerHTML = h;
 }
@@ -797,8 +850,8 @@ const HELP = {
     steps: [['🛷🏠', '<b>とまるのを まつ</b>', 'ソリが おうちの うえで とまるよ'], ['⬇️', MINI('おりる'), 'やねに おりる'], ['🚶', MINI('えんとつへ'), 'サンタさんが あるいて いく'], ['🎁', MINI('はいる'), 'えんとつから はいって プレゼントを おく']] },
   2: { title: 'レベル2　ふつう', lead: 'まず こびとから プレゼントを うけとるよ。それから ソリを うごかして、やねの <b style="color:#c99a00">きいろい わっか</b>に おりよう。おうちは 5けん。',
     steps: [['🧝🎁👆', '<b>うけとる</b>', 'こびとが もって いる プレゼントを タップ（5こ）'], [ARW('◀') + ' ' + ARW('▶'), '<b>ソリを うごかす</b>', 'あおい まるを きいろい わっかに あわせる'], ['⬇️', MINI('おりる'), 'わっかの うえで ボタンが ひかったら おす'], [ARW('◀') + ' ' + ARW('▶') + ' 🎁', '<b>えんとつへ</b>', 'あるいて いって ' + MINI('はいる')]] },
-  3: { title: 'レベル3　ちょいムズ', lead: 'こびとたちが うごきまわるよ。よく みて プレゼントを うけとろう。そらでは <b>かぜ</b>が ふくよ。ゆきの ながれと ふきながしを みてね。',
-    steps: [['🧝🎁👆', '<b>うけとる</b>', 'うごいて いる こびとの プレゼントを タップ（5こ）'], [ARW('◀') + ' ' + ARW('▶'), '<b>かぜに まけない</b>', 'ながされる ほうと はんたいに うごかす'], ['⬇️', MINI('おりる'), 'わっかの うえで おす'], [ARW('◀') + ' ' + ARW('▶') + ' 🎁', '<b>えんとつへ</b>', 'あるいて いって ' + MINI('はいる')]] },
+  3: { title: 'レベル3　ちょいムズ', lead: '<b>あさに なるまでに</b> 7けんに とどけよう。そらでは かぜが ふくよ。ゆきの ながれと ふきながしを みてね。',
+    steps: [['🧝🎁👆', '<b>うけとる</b>', 'うごいて いる こびとの プレゼントを タップ（7こ）'], ['☁️🐦', '<b>よけよう</b>', 'ゆきぐもや とりに あたると ながされる'], ['⭐', '<b>ほしを とる</b>', 'ソリで とおると とくてん'], ['🎯⬇️', '<b>まんなかに おりる</b>', 'わっかの まんなかで ' + MINI('おりる') + ' ＝ パーフェクト']] },
 };
 function showHelp(open) {
   if (!open) {
@@ -808,6 +861,7 @@ function showHelp(open) {
   }
   const h = HELP[S.level];
   const tip = S.level === 1 ? 'ボタンが <b style="color:#d48a00">ひかって</b> いる ときに おしてね。'
+    : S.level === 3 ? 'とどけた おうち・パーフェクト・ほし・のこりじかんで とくてんが きまるよ。🥇ゴールドを めざそう！ とおりすぎると じかんが へるよ。'
     : 'おうちを <b>とおりすぎて</b> しまったら、もういちど やりなおし。とおりすぎたり、まちがえたり しないと ★が 3つ もらえるよ。';
   $('helpSheet').innerHTML = `<h2>${h.title}</h2><div class="lead">${h.lead}</div>
     <div class="steps">${h.steps.map((s, i) => `<div class="step"><span class="no">${i + 1}</span><span class="ic">${s[0]}</span>${s[1]}<br>${s[2]}</div>`).join('')}</div>
@@ -824,7 +878,7 @@ function resetLevel() {
   for (const f of FX) scene.remove(f.s); FX.length = 0;
   for (const g of ELVES) SHOP.remove(g.e); ELVES.length = 0;
   for (const c of [...roomGifts.children]) roomGifts.remove(c);
-  S.hi = 0; S.delivered = 0; S.mistakes = 0; S.playT = 0; S.busy = false; S.running = false; S.loaded = 0; S.wind = 0; S.walking = 0;
+  S.hi = 0; S.delivered = 0; S.mistakes = 0; S.score = 0; S.perfect = 0; S.good = 0; S.starsGot = 0; S.push = 0; S.hits = 0; S.timeLeft = CFG.hard.timeLimit; S.timeUp = false; S.playT = 0; S.busy = false; S.running = false; S.loaded = 0; S.wind = 0; S.walking = 0;
   S.fadeK = S.fadeT = 0; $('fade').style.opacity = 0;
   setAct(null); showMove(false); cursor.visible = false;
   seatSanta(); sledG.rotation.set(0, 0, 0); sledG.scale.setScalar(1);
@@ -943,7 +997,9 @@ function stepFly(dt) {
     const tv = (dz < CFG.slowZone && dz > CFG.passDz) ? L.slow : L.fast;
     S.v += (tv - S.v) * Math.min(1, dt * 2.2); p.z -= S.v * dt;
     const inp = (S.inp.r ? 1 : 0) - (S.inp.l ? 1 : 0);
-    S.vx = inp * CFG.steer + S.wind; p.x = clamp(p.x + S.vx * dt, -CFG.xMax, CFG.xMax);
+    S.push *= Math.exp(-2.5 * dt);
+    S.vx = inp * CFG.steer + S.wind + S.push; p.x = clamp(p.x + S.vx * dt, -CFG.xMax, CFG.xMax);
+    if (L.hard) stepHard(dt);
     const dx = H.land.x - p.x, inWin = dz <= CFG.landWin[1] && dz >= CFG.landWin[0], aligned = Math.abs(dx) < L.tol;
     setAct('land', inWin && aligned);
     if (L.arrowHint) { const need = dz < CFG.slowZone + 20 && !aligned; $('btnL').classList.toggle('glow', need && dx < 0); $('btnR').classList.toggle('glow', need && dx > 0); }
@@ -960,6 +1016,25 @@ function stepFly(dt) {
   sledG.rotation.z = lerp(sledG.rotation.z, -S.vx * .05, Math.min(1, dt * 4));
   sledG.position.y = CFG.flyY + Math.sin(S.elapsed * 2) * .15;
   SND.wind(Math.abs(S.wind) * .04);
+}
+function stepHard(dt) {
+  const p = sledG.position, hd = CFG.hard;
+  for (const O of S.obs) {
+    O.cool = Math.max(0, O.cool - dt);
+    if (O.bird) { O.o.position.x = O.x0 + Math.sin(S.elapsed * 1.1 + O.ph) * 3; for (const [i, w] of O.o.userData.wings.entries()) w.rotation.z = (i ? 1 : -1) * Math.sin(S.elapsed * 12 + O.ph) * .7; }
+    const dx = p.x - O.o.position.x, dz = p.z - O.z;
+    if (!O.cool && dx * dx + dz * dz < O.r * O.r) {
+      O.cool = 2; S.push = (dx >= 0 ? 1 : -1) * hd.push; S.hits = (S.hits || 0) + 1;
+      SND.bump(); toast(O.bird ? '🐦 わっ！ とりに ぶつかった' : '☁️ ゆきぐもに はいっちゃった', 'bad', 1.2);
+      sparkle(new V3(p.x, p.y + .5, p.z), 10, O.bird ? '#c9d0e0' : '#ffffff');
+    }
+  }
+  for (const B of S.bonus) {
+    if (B.got) continue;
+    B.o.rotation.y = S.elapsed * 3;
+    const dx = p.x - B.o.position.x, dz = p.z - B.o.position.z;
+    if (dx * dx + dz * dz < hd.starR * hd.starR) { B.got = true; B.o.visible = false; S.starsGot++; SND.sparkle(); sparkle(B.o.position.clone(), 10); updateInfo(); }
+  }
 }
 function missHouse() {
   S.mistakes++; SND.bad(); S.mode = 'miss'; setAct(null); showMove(false); cursor.visible = false;
@@ -988,6 +1063,12 @@ function pressAct() {
 function doLand() {
   const H = S.houses[S.hi]; S.mode = 'landing'; setAct(null); showMove(false); cursor.visible = false;
   setStatus('やねに おりるよ'); SND.bells();
+  if (CFG.levels[S.level].hard) {
+    const e = Math.abs(sledG.position.x - H.land.x), hd = CFG.hard;
+    if (e < hd.perfect) { S.perfect++; toast(`✨ パーフェクト！ +${hd.pts.perfect}`, 'good', 1.4); SND.sparkle(); }
+    else if (e < hd.good) { S.good++; toast(`👍 グッド！ +${hd.pts.good}`, 'good', 1.4); }
+    S.lastLand = e; updateInfo();
+  }
   const p0 = sledG.position.clone(), p1 = new V3(H.land.x, H.ry + .02, H.z), y0 = sledG.rotation.y, y1 = -H.side * Math.PI / 2, rz = sledG.rotation.z;
   tween(1.6, k => {
     sledG.position.lerpVectors(p0, p1, k); sledG.position.y += Math.sin(k * Math.PI) * .8;
@@ -1110,13 +1191,22 @@ function takeoff() {
     S.hi++; S.mode = 'fly'; S.v = CFG.levels[S.level].fast * .6; nextHouse();
   });
 }
-function finale() {
+function timeUp() {
+  S.timeUp = true; S.timeLeft = 0; S.mode = 'timeup'; setAct(null); showMove(false); cursor.visible = false; SND.bad();
+  toast('🌅 あさに なっちゃった！', 'bad', 2.4); setStatus('あさに なっちゃった！');
+  later(1.2, () => fade(1, () => {
+    const H = S.houses[S.hi]; seatSanta(); sledG.rotation.set(0, 0, 0); sledG.position.set(clamp(sledG.position.x, -CFG.xMax, CFG.xMax), CFG.flyY, Math.max(sledG.position.z, H.z + 10));
+    S.mode = 'fly'; camSnap(); finale(true); fade(0);
+  }));
+}
+function finale(late) {
   S.mode = 'finale'; setAct(null); showMove(false); setWindUI(); S.windBase = 0; S.wind = 0; SND.wind(0);
-  setStatus('ぜんぶ とどけたよ！ メリークリスマス！'); SND.fanfare(); toast('🎅 ぜんぶ とどけたよ！', 'good', 3);
+  if (late) setStatus('おつかれさま！ メリークリスマス！'); else { setStatus('ぜんぶ とどけたよ！ メリークリスマス！'); SND.fanfare(); toast('🎅 ぜんぶ とどけたよ！', 'good', 3); }
+  const k0 = S.skyK || 0;
   for (const m of DECO_WIN) m.color.copy(M.winLit.color);
   const p0 = sledG.position.clone(), p1 = p0.clone().add(new V3(0, 30, -90));
   const n0 = CFG.levels[S.level].snow;
-  tween(6, k => { sledG.position.lerpVectors(p0, p1, k); setSky(clamp((k - .15) / .7, 0, 1)); snowGeo.setDrawRange(0, Math.round(n0 * (1 - k * .85))); }, null, k => k);
+  tween(6, k => { sledG.position.lerpVectors(p0, p1, k); setSky(lerp(k0, 1, clamp((k - .15) / .7, 0, 1))); snowGeo.setDrawRange(0, Math.round(n0 * (1 - k * .85))); }, null, k => k);
   later(6.5, showResult);
 }
 function setSky(k) {
@@ -1125,8 +1215,30 @@ function setSky(k) {
   moonL.color.set('#cfd8ff').lerp(new THREE.Color('#ffe2b8'), k);
   starMat.opacity = 1 - k; moonMat.opacity = 1 - k * .9; sunMat.opacity = k; sunSp.position.y = -60 + k * 160; S.skyK = k;
 }
+function showResultHard() {
+  const sc = calcScore(), hd = CFG.hard, P = hd.pts, lv = S.level;
+  const st = sc.total >= hd.rank[0] ? 3 : sc.total >= hd.rank[1] ? 2 : 1; S.lastStars = st; S.lastScore = sc.total;
+  const rk = { 3: ['🥇', 'ゴールド'], 2: ['🥈', 'シルバー'], 1: ['🥉', 'ブロンズ'] }[st];
+  const all = S.delivered === S.houses.length;
+  const msg = all ? { 3: 'すごい！ でんせつの サンタさん だ！', 2: 'じょうず！ つぎは ゴールドを めざそう', 1: 'ぜんぶ とどけたね！ ほしと パーフェクトを ねらおう' }[st]
+    : 'あさに なっちゃった。つぎは もっと はやく とどけよう！';
+  $('resultSheet').innerHTML = `<div class="resTitle">${LVNAME[lv]}　${all ? 'クリア！' : 'おしまい'}</div>
+    <div class="resStars">${rk[0]} <span style="font-size:.55em;color:#1c2a33">${rk[1]}</span> ${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div><div class="resMsg">${msg}</div>
+    <table class="resTable">
+      <tr><td>🏠 とどけた おうち ${S.delivered} / ${S.houses.length}（1けん ${P.house}）</td><td>${sc.house}</td></tr>
+      <tr><td>✨ パーフェクト ${S.perfect}・👍 グッド ${S.good}</td><td>${sc.perfect + sc.good}</td></tr>
+      <tr><td>⭐ とった ほし ${S.starsGot} / ${S.bonus.length}</td><td>${sc.star}</td></tr>
+      <tr><td>🌅 のこりじかん ${all ? Math.floor(S.timeLeft) + ' びょう' : '（ぜんぶ とどけたら）'}</td><td>${sc.time}</td></tr>
+      <tr><td><b>ごうけい</b>（ゴールド ${hd.rank[0]}・シルバー ${hd.rank[1]}）</td><td><b style="font-size:1.3em;color:#c0392b">${sc.total}</b></td></tr>
+    </table>
+    <div class="hFoot"><button class="bigBtn sub" id="resTitle">レベルを えらぶ</button><button class="bigBtn" id="resAgain">もういちど</button></div>`;
+  $('result').hidden = false; $('hud').hidden = true;
+  $('resAgain').onclick = () => { SND.click(); chooseLevel(lv); };
+  $('resTitle').onclick = () => { SND.click(); toTitle(); };
+}
 function showResult() {
   S.phase = 'result'; S.mode = 'done'; S.running = false;
+  if (CFG.levels[S.level].hard) return showResultHard();
   const m = S.mistakes, st = m <= CFG.stars[0] ? 3 : m <= CFG.stars[1] ? 2 : 1; S.lastStars = st;
   const msg = { 3: 'すばらしい！ りっぱな サンタさん だね！', 2: 'よく できました！ みんな よろこんで いるよ', 1: 'さいごまで とどけたね！ つぎは もっと うまく できるよ' }[st];
   const t = Math.round(S.playT), lv = S.level;
@@ -1211,6 +1323,11 @@ function step(dt) {
   if (S.phase !== 'play' || S.paused) return;
   S.elapsed += dt; if (S.running) S.playT += dt;
   stepTimers(dt); stepTweens(dt); stepFx(dt);
+  if (S.running && CFG.levels[S.level].hard && !S.timeUp && ['fly', 'miss', 'landing', 'roof', 'takeoff'].includes(S.mode)) {
+    S.timeLeft -= dt; setSky(CFG.hard.skyMax * clamp(1 - S.timeLeft / CFG.hard.timeLimit, 0, 1));
+    S.infoT = (S.infoT || 0) - dt; if (S.infoT <= 0) { S.infoT = .25; updateInfo(); }
+    if (S.timeLeft <= 0 && (S.mode === 'fly' || S.mode === 'roof')) timeUp();
+  }
   if (S.running) {
     if (S.mode === 'load' || S.mode === 'loaded') stepLoad(dt);
     if (S.mode === 'fly') stepFly(dt);
@@ -1269,7 +1386,7 @@ window.__game = {
       const H = S.houses[S.hi], p = sledG.position;
       return { phase: S.phase, level: S.level, mode: S.mode, paused: S.paused, running: S.running, hi: S.hi, houses: S.houses.length, delivered: S.delivered,
         mistakes: S.mistakes, stars: S.lastStars, sled: [p.x, p.y, p.z], landX: H && H.land.x, chimX: H && H.chim.x, dz: H && p.z - H.z,
-        act: { ...S.act }, wind: S.wind, santaX: S.santaX, loaded: S.loaded, need: S.need, status: $('status').textContent };
+        act: { ...S.act }, wind: S.wind, timeLeft: S.timeLeft, score: CFG.levels[S.level] && CFG.levels[S.level].hard ? calcScore() : null, perfect: S.perfect, good: S.good, starsGot: S.starsGot, hits: S.hits || 0, santaX: S.santaX, loaded: S.loaded, need: S.need, status: $('status').textContent };
     },
   },
 };
