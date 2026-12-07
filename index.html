@@ -149,7 +149,7 @@ rt{font-size:.5em;font-weight:400}
 </style>
 </head>
 <body>
-<!-- build: 2026-12-07h -->
+<!-- build: 2026-12-07i -->
 <div id="stage"></div>
 <div id="fade"></div>
 
@@ -199,7 +199,7 @@ import * as THREE from 'three';
 
 /* ===================== 調整値 ===================== */
 const CFG = {
-  version: 'v2026-12-07h',
+  version: 'v2026-12-07i',
   levels: {
     // houses＝とどける いえの かず、xs＝いえの よこの いち（m）、wind＝かぜの つよさ（m/秒）の はんい、snow＝ゆきの つぶの かず
     // elfMove＝つみこみで こびとが よこに うごく はばの はんぶん（m）
@@ -213,13 +213,15 @@ const CFG = {
   hard: {
     timeLimit: 125,              // あさが くるまでの 秒数（そらを とんでいる・やねの うえの じかんだけ へる。えんとつの なかは とまる）
     pts: { house: 50, perfect: 30, good: 15, star: 10, sec: 1 },   // とくてん（sec＝ぜんぶ とどけたときの のこり1秒ごと）
-    perfect: .4, good: .85,      // ほしの わっかの まんなかからの ずれ（よこと たての きょり、m）が これより ちいさいと パーフェクト／グッド
+    perfect: .4, good: 1.0,      // サンタさんの からだと わっかの まんなかの ずれ（よこと たての きょり、m）が これより ちいさいと パーフェクト／グッド
     rank: [680, 480],            // この てん いじょうで ゴールド（★3）／シルバー（★2）、それより したは ブロンズ（★1）
     starOff: 3.8, starR: 1.7,    // ほしを みちから ずらす はば、とれる きょり
     cloudR: 2.4, birdR: 1.5, push: 6.5,   // くも・とりに あたる きょりと、ながされる はやさ（m/秒）
     skyMax: .5,                  // じかんぎれ まぎわの そらの あかるさ（1で あさ）
     gateUp: 3.2,                 // いえの ほし（くぐる わっか）の たかさ（やねの むねから）
-    tolY: .9,                    // わっかを くぐれる たかさの ずれ（m）。よこは levels[3].tol
+    hoopR: 1.9,                  // いえの ほしの わっかの おおきさ（はんけい m）
+    passR: 1.6,                  // サンタさんの からだが わっかの まんなかから この きょりより うちがわを とおれば くぐれた（m）
+    bodyY: 1.2,                  // ソリの そこから サンタさんの からだの まんなかまでの たかさ（はんていは ここで する）
     climb: 4.5, yMin: 8.2, yMax: 18,   // ▲▼で うごく はやさ（m/秒）と、とべる たかさの はんい
   },
   startZ: 20,                    // ソリの スタート z
@@ -565,8 +567,10 @@ function makeElf(color) {
   const head = at(new THREE.Group(), 0, 1.0, 0); g.add(head);
   head.add(sph(.18, M.skin));
   for (const s of [-1, 1]) { head.add(at(sph(.025, M.black, 6), s * .07, .03, .16)); const e = at(mesh(new THREE.ConeGeometry(.05, .16, 6), M.skin), s * .19, .02, 0); e.rotation.z = -s * 1.3; head.add(e); }
-  const hat = at(mesh(new THREE.ConeGeometry(.17, .5, 14), M.red), 0, .32, 0); hat.rotation.z = .25; head.add(hat);
-  head.add(at(sph(.05, M.white, 8), -.1, .55, 0));
+  // ぼうしは あたまの うえに のせる（そこが あたまに めりこまない たかさ）＋しろい ふち
+  const hat = at(mesh(new THREE.ConeGeometry(.17, .5, 14), M.red), 0, .39, 0); hat.rotation.z = .25; head.add(hat);
+  const brim = at(mesh(new THREE.TorusGeometry(.165, .04, 6, 18), M.white), 0, -.24, 0); brim.rotation.x = Math.PI / 2; hat.add(brim);
+  hat.add(at(sph(.055, M.white, 8), 0, .26, 0));
   const arms = [];
   for (const s of [-1, 1]) { const p = at(new THREE.Group(), s * .17, .72, 0); p.add(at(cyl(.04, .04, .3, cm, 6), 0, -.15, 0)); p.rotation.z = s * .4; g.add(p); arms.push(p); }
   g.userData = { arms };
@@ -671,11 +675,12 @@ function buildRoute(lv) {
     ROUTE.add(at(box(1.75, .25, 1.75, M.brick), chim.x, ry + 1.65, z));
     ROUTE.add(at(box(1.8, .14, 1.8, M.snow), chim.x, ry + 1.84, z));
     const hole = at(box(1.25, .02, 1.25, M.hole), chim.x, ry + 1.92, z); ROUTE.add(hole);
-    const ring = mesh(new THREE.TorusGeometry(1.0, .12, 8, 32), ringMat); ring.rotation.x = Math.PI / 2; at(ring, land.x, ry + .25, z); ROUTE.add(ring);
+    const ring = mesh(new THREE.TorusGeometry(1.0, .12, 8, 32), ringMat); ring.rotation.x = Math.PI / 2; at(ring, land.x, ry + .25, z); ROUTE.add(ring); ring.visible = !L.hard;   // ちょいむずは やねの わっかなし（そらの わっかを くぐる）
     const gy = L.hard ? ry + CFG.hard.gateUp : ry + 4.2;
-    const beam = mesh(starMarkGeo, starMarkMat); beam.scale.setScalar(L.hard ? .8 : 1.3); at(beam, land.x, gy, z); beam.userData.y0 = gy; ROUTE.add(beam);
+    const by = L.hard ? gy + CFG.hard.hoopR + .7 : gy;   // ちょいむずの ほしは わっかの うえに のせる（サンタさんが とおる まんなかは あけておく）
+    const beam = mesh(starMarkGeo, starMarkMat); beam.scale.setScalar(L.hard ? .8 : 1.3); at(beam, land.x, by, z); beam.userData.y0 = by; ROUTE.add(beam);
     let hoop = null;
-    if (L.hard) { hoop = mesh(new THREE.TorusGeometry(1.35, .11, 8, 36), new THREE.MeshBasicMaterial({ color: '#ffd84a' })); at(hoop, land.x, gy, z); ROUTE.add(hoop); }   // わっかの うえで まわる ほし（めじるし）
+    if (L.hard) { hoop = mesh(new THREE.TorusGeometry(CFG.hard.hoopR, .13, 8, 40), new THREE.MeshBasicMaterial({ color: '#ffd84a' })); at(hoop, land.x, gy, z); ROUTE.add(hoop); }   // わっかの うえで まわる ほし（めじるし）
     S.houses.push({ i, x, z, side, ry, land, chim, g: h, ring, beam, hoop, gy, roof: rf, done: false, wind: 0 });
   }
   // いえと いえの あいだの き（レベルごとに いえの かんかくが ちがうので ここで つくる）
@@ -729,7 +734,18 @@ const ELVES = [];
   for (let i = 0; i < 14; i++) SHOP.add(at(sph(.12, mat(GIFT_COLORS[i % 6], { x: { emissive: new THREE.Color(GIFT_COLORS[i % 6]), emissiveIntensity: .6 } }), 8), -7 + i * 1.08, 5.9 - Math.sin(i / 13 * Math.PI) * .5, -4.2));
   const pl = new THREE.PointLight('#ffcf8a', 30, 18, 1.2); at(pl, 0, 5, 3); SHOP.add(pl);
 }
-const SLED_WS = new V3(WS.x + 3.7, 0, WS.z - .6);
+// ソリは こびとの みぎ おくに、こちら（てまえ・すこし みぎ）を むいて とめる。こびとは そのひだりに ならぶ
+const SLED_WS = new V3(WS.x + 5.0, 0, WS.z - 3.1), SLED_WS_RY = Math.PI + .6;
+const ELF_RIGHT = 3.1, ELF_GAP = 1.15;   // いちばん みぎの こびとの x と、こびとの あいだ（m）
+// にせものの かげ（ゆかに おく まるい くろい いた）
+const blobTex = canvasTex(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, 'rgba(0,0,0,.55)'); r.addColorStop(.6, 'rgba(0,0,0,.3)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
+const blobMat = new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false });
+const blobGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+function blob(w, d, y = .02) { const m = mesh(blobGeo, blobMat); m.scale.set(w, 1, d ?? w); m.position.y = y; m.renderOrder = 1; return m; }
+// ソリと トナカイの かげ（こうじょうで ゆかに いる ときだけ みせる）
+const sledShadow = new THREE.Group(); sledShadow.visible = false; sledG.add(sledShadow);
+sledShadow.add(at(blob(2.1, 3.0), 0, .02, 0));
+for (const d of sledG.userData.deer) sledShadow.add(at(blob(1.0, 2.0), d.position.x, .02, d.position.z));
 
 /* ===================== へや（えんとつの なか） ===================== */
 const RM = new V3(-600, 0, 0);
@@ -737,6 +753,7 @@ const ROOM = new THREE.Group(); at(ROOM, RM.x, RM.y, RM.z); scene.add(ROOM);
 const roomWallMat = mat('#e9d3b0');
 const roomGifts = new THREE.Group(); ROOM.add(roomGifts);
 const roomSanta = makeSanta(); ROOM.add(roomSanta);
+const roomShadow = blob(1.1); ROOM.add(roomShadow);   // へやの サンタさんの かげ
 const roomTree = new THREE.Group();
 {
   const floor = mesh(new THREE.PlaneGeometry(12, 10), mat('#9a6a3e')); floor.rotation.x = -Math.PI / 2; ROOM.add(floor);
@@ -892,7 +909,7 @@ function showHelp(open) {
 function resetLevel() {
   S.timers = []; TW.length = 0;
   for (const f of FX) scene.remove(f.s); FX.length = 0;
-  for (const g of ELVES) SHOP.remove(g.e); ELVES.length = 0;
+  for (const g of ELVES) { SHOP.remove(g.e); SHOP.remove(g.sh); } ELVES.length = 0;
   for (const c of [...roomGifts.children]) roomGifts.remove(c);
   S.hi = 0; S.delivered = 0; S.mistakes = 0; S.score = 0; S.perfect = 0; S.good = 0; S.starsGot = 0; S.push = 0; S.hits = 0; S.timeLeft = CFG.hard.timeLimit; S.timeUp = false; S.playT = 0; S.busy = false; S.running = false; S.loaded = 0; S.wind = 0; S.walking = 0;
   S.fadeK = S.fadeT = 0; $('fade').style.opacity = 0;
@@ -926,25 +943,29 @@ function startLevel() {
 // こびとが プレゼントを もって ならんで いる。タップすると ソリの ふくろに なげて くれる
 function setupLoad() {
   S.mode = 'load'; snow.visible = false;
-  sledG.position.copy(SLED_WS); sledG.rotation.set(0, 0, 0);
+  sledG.position.copy(SLED_WS); sledG.rotation.set(0, SLED_WS_RY, 0); sledShadow.visible = true;
   sledG.userData.sack.scale.setScalar(.45);
-  placeLoadCam();
   S.need = S.houses.length; S.loaded = 0;
+  placeLoadCam();
   const cols = ['#2f9e5b', '#3f8fe0', '#e0762b', '#9b59d0', '#d6372c'];
   for (let i = 0; i < S.need; i++) {
-    const x = -3.6 + i * 1.3, z = -.4 + (i % 2) * .5;
+    const x = ELF_RIGHT - (S.need - 1 - i) * ELF_GAP, z = -.3 + (i % 2) * .55;
     const e = at(makeElf(cols[i % 5]), x, 0, z); e.scale.setScalar(1.3); SHOP.add(e);
+    const sh = at(blob(1.0, .8), x, .02, z); SHOP.add(sh); e.userData.sh = sh;
     const gift = at(makeGift(GIFT_COLORS[i % 6], .42), 0, .5, .32); e.add(gift);
     for (const a of e.userData.arms) a.rotation.x = -1.3;
     const hit = mesh(new THREE.BoxGeometry(1.1, 1.8, 1.2), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = .8; e.add(hit);
-    ELVES.push({ e, gift, hit, x, ph: i * 1.7, st: 'hold' });
+    ELVES.push({ e, gift, hit, sh, x, ph: i * 1.7, st: 'hold' });
   }
   setStatus('こびとの プレゼントを タップして うけとろう');
 }
 function startLoad() {}
 // こびと5人と ソリが かならず がめんに はいるように、がめんの よこはばに あわせて カメラの きょりを きめる
 function placeLoadCam() {
-  const cx = WS.x - .1, hw = 4.8, vh = Math.tan(camera.fov * Math.PI / 360);
+  // ひだりは いちばん ひだりの こびと（うごく はばも いれる）、みぎは トナカイまで
+  const n = Math.max(S.need || 5, 5), mv = (CFG.levels[S.level] || {}).elfMove || 0;
+  const xl = ELF_RIGHT - (n - 1) * ELF_GAP - mv - .7, xr = (S.mode === 'load' || S.mode === 'loaded' ? new THREE.Box3().setFromObject(sledG).max.x - WS.x : SLED_WS.x - WS.x + 2.6) + .3;   // ソリと トナカイの はしまで
+  const cx = WS.x + (xl + xr) / 2, hw = (xr - xl) / 2, vh = Math.tan(camera.fov * Math.PI / 360);
   const d = Math.max(hw / (vh * camera.aspect), 2.2 / vh) + .6;
   camera.position.set(cx, 1.2 + d * .2, WS.z - .3 + d); camera.lookAt(cx, 1.1, WS.z - .5);
 }
@@ -953,6 +974,7 @@ function stepLoad(dt) {
   for (const E of ELVES) {
     const t = S.elapsed + E.ph, e = E.e;
     if (mv) e.position.x = E.x + Math.sin(S.elapsed * 1.3) * mv;   // みんな おなじ むきに うごく（かさならない）
+    E.sh.position.x = e.position.x; E.sh.scale.setScalar(1 - e.position.y * .8);
     if (E.st === 'hold') { e.position.y = Math.abs(Math.sin(t * 3)) * .06; e.rotation.y = mv ? Math.cos(S.elapsed * 1.3) * .4 : 0; }
     else { e.position.y = Math.abs(Math.sin(t * 6)) * .18; e.rotation.y = 0; e.userData.arms[0].rotation.z = -(1.6 + Math.sin(t * 8) * .6); e.userData.arms[1].rotation.z = 1.6 + Math.sin(t * 8 + 1) * .6; }
   }
@@ -982,7 +1004,7 @@ function loadDone() {
 /* ---------- そら ---------- */
 function setupFly() {
   S.mode = 'fly'; snow.visible = true;
-  sledG.position.set(0, CFG.flyY, CFG.startZ); sledG.rotation.set(0, 0, 0); S.v = 0; S.vx = 0; S.sy = CFG.flyY;
+  sledG.position.set(0, CFG.flyY, CFG.startZ); sledG.rotation.set(0, 0, 0); sledShadow.visible = false; S.v = 0; S.vx = 0; S.sy = CFG.flyY;
   sledG.userData.sack.scale.setScalar(1);
   setStatus('おうちに むかって しゅっぱつ！');
   camSnap();
@@ -1020,7 +1042,7 @@ function stepFly(dt) {
     if (L.hard) {
       const hd = CFG.hard, up = (S.inp.u ? 1 : 0) - (S.inp.d ? 1 : 0);
       S.sy = clamp(S.sy + up * hd.climb * dt, hd.yMin, hd.yMax);
-      const dy = H.gy - S.sy, ok = aligned && Math.abs(dy) < hd.tolY;
+      const dy = H.gy - (S.sy + hd.bodyY), ok = Math.hypot(dx, dy) < hd.passR;   // ソリの そこではなく サンタさんの からだの たかさで はんてい
       H.hoop.material.color.set(ok && dz < CFG.slowZone ? '#4be37a' : '#ffd84a');
       // ほしの わっかを とおりすぎた しゅんかんに はんてい（ぴったりなら おりる、ずれたら やりなおし）
       if (dz <= 0) { if (ok) { S.gateErr = Math.hypot(dx, dy); doLand(); } else missHouse(); return; }
@@ -1031,7 +1053,7 @@ function stepFly(dt) {
   }
   // あおい まる（ソリの した）
   const near = dz < 45 && dz > CFG.passDz && !L.auto;
-  cursor.visible = near;
+  cursor.visible = near && !L.hard;   // ちょいむずは あおい まるも なし
   if (near) {
     const ok = Math.abs(H.land.x - p.x) < L.tol && dz <= CFG.landWin[1] && dz >= CFG.landWin[0];
     cursorMat.color.set(ok ? '#4be37a' : '#58b8ff');
@@ -1366,6 +1388,7 @@ function step(dt) {
   }
   { const H = S.houses[S.hi]; if (H && H.beam.visible && S.mode === 'fly') { S.twT = (S.twT || 0) - dt; if (S.twT <= 0) { S.twT = .3; sparkle(H.beam.position.clone().add(new V3((Math.random() - .5) * 2, (Math.random() - .5) * 1.5, 0)), 2); } } }
   if (ROOM.userData.fire) { const f = ROOM.userData.fire, fk = Math.max(.001, S.fireK ?? 1); f.scale.set(fk, fk * (1 + Math.sin(S.elapsed * 13) * .15), fk); ROOM.userData.fireL.intensity = 8 + fk * (17 + Math.sin(S.elapsed * 17) * 4); }
+  { const p = roomSanta.position, k = clamp(1 - p.y / 1.5, 0, 1); roomShadow.visible = roomSanta.visible && k > 0; roomShadow.position.set(p.x, .03, p.z); roomShadow.scale.setScalar(1.1 * (.5 + .5 * k)); }   // へやの サンタさんの かげ（たかいと ちいさく）
   if (snow.visible) stepSnow(dt);
   setWindUI();
   stepCam(dt);
@@ -1411,7 +1434,7 @@ window.__game = {
       const H = S.houses[S.hi], p = sledG.position;
       return { phase: S.phase, level: S.level, mode: S.mode, paused: S.paused, running: S.running, hi: S.hi, houses: S.houses.length, delivered: S.delivered,
         mistakes: S.mistakes, stars: S.lastStars, sled: [p.x, p.y, p.z], landX: H && H.land.x, chimX: H && H.chim.x, dz: H && p.z - H.z,
-        act: { ...S.act }, wind: S.wind, sy: S.sy, gy: H && H.gy, timeLeft: S.timeLeft, score: CFG.levels[S.level] && CFG.levels[S.level].hard ? calcScore() : null, perfect: S.perfect, good: S.good, starsGot: S.starsGot, hits: S.hits || 0, santaX: S.santaX, loaded: S.loaded, need: S.need, status: $('status').textContent };
+        act: { ...S.act }, wind: S.wind, sy: S.sy, gy: H && H.gy, bodyY: CFG.hard.bodyY, timeLeft: S.timeLeft, score: CFG.levels[S.level] && CFG.levels[S.level].hard ? calcScore() : null, perfect: S.perfect, good: S.good, starsGot: S.starsGot, hits: S.hits || 0, santaX: S.santaX, loaded: S.loaded, need: S.need, status: $('status').textContent };
     },
   },
 };
