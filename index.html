@@ -149,7 +149,7 @@ rt{font-size:.5em;font-weight:400}
 </style>
 </head>
 <body>
-<!-- build: 2026-12-07j -->
+<!-- build: 2026-12-07k -->
 <div id="stage"></div>
 <div id="fade"></div>
 
@@ -160,7 +160,7 @@ rt{font-size:.5em;font-weight:400}
     <button id="btnBgm" class="roundBtn" aria-label="おんがく">🎵</button>
     <button id="btnHelp" class="roundBtn" aria-label="あそびかた">？</button>
   </div>
-  <div id="windBox" class="panel" hidden><div class="wl">かぜ</div><div id="sockWrap"><div id="sockPole"></div><div id="sock"></div></div></div>
+  <div id="windBox" class="panel" hidden><div class="wl">かぜ</div><div id="windArw" style="font-size:36px;line-height:1.1;text-align:center"></div><div id="windTx" class="wl" style="font-size:15px"></div></div>
   <button id="btnL" class="ctl" aria-label="ひだり" hidden>◀</button>
   <button id="btnR" class="ctl" aria-label="みぎ" hidden>▶</button>
   <button id="btnU" class="ctl" aria-label="うえ" hidden>▲</button>
@@ -199,7 +199,7 @@ import * as THREE from 'three';
 
 /* ===================== 調整値 ===================== */
 const CFG = {
-  version: 'v2026-12-07j',
+  version: 'v2026-12-07k',
   levels: {
     // houses＝とどける いえの かず、xs＝いえの よこの いち（m）、wind＝かぜの つよさ（m/秒）の はんい、snow＝ゆきの つぶの かず
     // elfMove＝つみこみで こびとが よこに うごく はばの はんぶん（m）
@@ -208,9 +208,9 @@ const CFG = {
     // ふつうと ちょいむずは どちらも「たかさを あわせて わっかを くぐる」（hard）。ちょいむずは かぜ・うえに ふく かぜ・ちいさい わっか・いえごとに ちがう たかさ
     // hd＝CFG.hard の うわがき（time＝あさまでの 秒、hoopR/passR＝わっかの おおきさ・くぐれる はんい、gateUp＝わっかの たかさの はんい、rank＝ゴールド/シルバーの てん）
     2: { name: 'ふつう',     houses: 4, xs: [-5, 4, -3, 5],      spacing: 80, hard: true, auto: false, wind: [0, 0],     snow: 1400, fast: 10, slow: 3.6, tol: 1.6, load: true, elfMove: 0,   arrowHint: true,
-         hd: { time: 90, hoopR: 1.9, passR: 1.6, gateUp: [3.2, 3.2], pathY: 0, updraft: false, rank: [400, 280] } },
+         hd: { time: 90, hoopR: 1.9, passR: 1.6, gateUp: [3.2, 3.2], pathY: 0, rank: [400, 280] } },
     3: { name: 'ちょいむず', houses: 4, xs: [-6, 5, -4, 6],      spacing: 80, hard: true, auto: false, wind: [1.8, 2.6], snow: 2000, fast: 11, slow: 4.2, tol: 1.3, load: true, elfMove: .5,  arrowHint: false,
-         hd: { time: 80, hoopR: 1.55, passR: 1.2, gateUp: [2.4, 5.6], pathY: 1.4, updraft: true, rank: [390, 270] } },
+         hd: { time: 80, hoopR: 1.55, passR: 1.2, gateUp: [2.4, 5.6], pathY: 1.4, rank: [390, 270] } },
   },
   firstZ: -70, spacing: 62,      // さいしょの いえの z と、いえと いえの あいだ（m）。レベルに spacing が あれば そちらを つかう
   // ちょいむずだけの ゲーム要素
@@ -219,8 +219,8 @@ const CFG = {
     pts: { house: 50, perfect: 30, good: 15, star: 10, sec: 1 },   // とくてん（sec＝ぜんぶ とどけたときの のこり1秒ごと）
     perfect: .4, good: 1.0,      // サンタさんの からだと わっかの まんなかの ずれ（よこと たての きょり、m）が これより ちいさいと パーフェクト／グッド
     rank: [400, 280],            // この てん いじょうで ゴールド（★3）／シルバー（★2）、それより したは ブロンズ（★1）
-    starOff: 1.6, starR: 2.0, magR: 4.2,   // ほしを みちから ずらす はば、とれる きょり、すいよせられる きょり（サンタさんの からだから）
-    upR: 2.2, lift: 3.0,         // うえに ふく かぜ（じょうしょうきりゅう）の はしらの はんけいと、もちあげる はやさ（m/秒）。▼は climb なので まけない
+    starOff: 1.6, starR: 2.0, magR: 2.6, magV: 1.4,   // ほしを みちから ずらす はば、とれる きょり、すいよせの はんいと はやさ（ほんの すこし）
+    lift: 2.8, tail: 4,          // したから かぜで もちあげる はやさ（m/秒、▼の climb より よわい）と、うしろから かぜで ふえる はやさ（m/秒）
     cloudR: 2.4, birdR: 1.5, push: 6.5,   // くも・とりに あたる きょりと、ながされる はやさ（m/秒）
     skyMax: .5,                  // じかんぎれ まぎわの そらの あかるさ（1で あさ）
     gateUp: [3.2, 3.2],          // いえの ほし（くぐる わっか）の たかさの はんい（やねの むねから）
@@ -449,7 +449,8 @@ function stepSnow(dt) {
   for (let i = 0; i < n; i++) {
     const k = i * 3, sp = snowSp[i];
     snowPos[k] += (wx * sp + Math.sin(S.elapsed * 1.3 + i) * .4) * dt;
-    snowPos[k + 1] -= CFG.snowFall * sp * dt;
+    snowPos[k + 1] -= (CFG.snowFall - (S.wy || 0) * 2.6) * sp * dt;
+    snowPos[k + 2] += -(S.wz || 0) * .9 * sp * dt;
     snowPos[k] = c.x + wrapTo(snowPos[k] - c.x, -22, 44);
     snowPos[k + 1] = c.y + wrapTo(snowPos[k + 1] - c.y, -13, 26);
     snowPos[k + 2] = c.z + wrapTo(snowPos[k + 2] - c.z, -35, 43);
@@ -692,7 +693,7 @@ function buildRoute(lv) {
   // いえと いえの あいだの き（レベルごとに いえの かんかくが ちがうので ここで つくる）
   { const r = rng(11), sp = L.spacing || CFG.spacing;
     for (let i = 0; i <= L.houses; i++) { const zMid = CFG.firstZ - (i - .5) * sp; for (let k = 0; k < 3; k++) { const t = makeTree(3 + r() * 2.5, 1.2 + r() * .6); at(t, (r() - .5) * 22, 0, zMid + (r() - .5) * 14); ROUTE.add(t); } } }
-  S.obs = []; S.bonus = []; S.ups = [];
+  S.obs = []; S.bonus = [];
   if (L.hard) {
     const hd = S.hd;
     S.houses.forEach((H, i) => {
@@ -710,11 +711,10 @@ function buildRoute(lv) {
         const st = mesh(starMarkGeo, starMarkMat); st.scale.setScalar(.55); at(st, clamp(bx + off, -CFG.xMax, CFG.xMax), yAt(t) + (Math.random() - .5) * 2 * hd.pathY, bz); ROUTE.add(st);
         S.bonus.push({ o: st, got: false });
       }
-      // うえに ふく かぜ：とちゅうに 1つ、わっかの てまえに 1つ（よけるか、▼で まけないように する）
-      if (hd.updraft) for (const [ux, uz] of [[lerp(xA, xB, .35) + (Math.random() - .5) * 2, lerp(zA, zB, .35)], [H.land.x + (Math.random() - .5) * 1.6, H.z + 12 + Math.random() * 5]]) addUpdraft(ux, uz);
     });
   }
-  if (L.wind[1] > 0) for (const H of S.houses) H.wind = (Math.random() < .5 ? -1 : 1) * (L.wind[0] + Math.random() * (L.wind[1] - L.wind[0]));
+  if (L.wind[1] > 0) pickWinds(S.houses.length, L.wind).forEach((w, i) => { Object.assign(S.houses[i], { wind: w.lat, wk: w.k, lift: w.lift, tail: w.tail }); });
+  else for (const H of S.houses) Object.assign(H, { wind: 0, wk: 'none', lift: 0, tail: 0 });
 }
 
 /* ===================== ソリ・サンタ ===================== */
@@ -882,19 +882,19 @@ function showUpDown(on) { $('btnU').hidden = $('btnD').hidden = !on; if (!on) { 
 function setWindUI() {
   const L = CFG.levels[S.level]; const show = S.phase === 'play' && L && L.wind[1] > 0 && ['fly', 'landing', 'roof', 'takeoff'].includes(S.mode);
   $('windBox').hidden = !show; if (!show) return;
-  const w = S.wind, s = Math.min(1, Math.abs(w) / 2.4);
-  $('sock').style.transform = `scaleX(${(w >= 0 ? 1 : -1) * (.35 + s * .75)})`;
+  const H = S.houses[S.hi], wk = WIND_KINDS[(H && H.wk) || 'none'];
+  $('windArw').textContent = wk.ar; $('windTx').textContent = wk.tx;
 }
 
 /* ===================== せつめい画面 ===================== */
 const MINI = (t) => `<span class="mini">${t}</span>`, ARW = (t) => `<span class="mini arw">${t}</span>`;
 const HELP = {
   1: { title: 'レベル1　かんたん', lead: 'ソリは じどうで おうちの うえまで とんで いくよ。<b>ひかる ボタン</b>を おしてね。おうちは 3けん。',
-    steps: [['🛷🏠', '<b>とまるのを まつ</b>', 'ソリが おうちの うえで とまるよ'], ['⬇️', MINI('おりる'), 'やねに おりる'], ['🚶', '<b>みてる</b>', 'サンタさんが えんとつの よこまで あるくよ'], ['🎁', MINI('はいる'), 'えんとつから はいって プレゼントを おく']] },
+    steps: [['🛷🏠', '<b>とまるのを まつ</b>', 'ソリが おうちの うえで とまるよ'], ['⬇️', MINI('おりる'), 'やねに おりる'], ['🚶🎁', MINI('はいる'), 'サンタさんが えんとつまで あるいて、はいって プレゼントを おく']] },
   2: { title: 'レベル2　ふつう', lead: 'こびとから プレゼントを うけとったら、ソリの <b>よこと たかさ</b>を うごかして、おうちの うえの <b style="color:#c99a00">ほしの わっか</b>を くぐろう。<b>あさに なるまでに</b> 4けん。',
-    steps: [['🧝🎁👆', '<b>うけとる</b>', 'こびとが もって いる プレゼントを タップ（4こ）'], [ARW('◀') + ' ' + ARW('▶') + ' ' + ARW('▲') + ' ' + ARW('▼'), '<b>ソリを うごかす</b>', '◀▶で よこ、▲▼で たかさ。ひかる ボタンが ヒント'], ['🌟⭕', '<b>わっかを くぐる</b>', 'サンタさんが わっかの なかを とおれば やねに おりるよ'], ['🚶🎁', MINI('はいる'), 'サンタさんが えんとつの よこまで あるいたら おす']] },
-  3: { title: 'レベル3　ちょいむず', lead: '<b>かぜ</b>が ふく よぞらを 4けん。わっかは ちいさく、おうちごとに たかさが ちがうよ。ゆきの ながれと ふきながしを みてね。',
-    steps: [['🧝🎁👆', '<b>うけとる</b>', 'うごいて いる こびとの プレゼントを タップ（4こ）'], [ARW('◀') + ' ' + ARW('▶') + ' ' + ARW('▲') + ' ' + ARW('▼'), '<b>ソリを うごかす</b>', '◀▶で よこ、▲▼で たかさ'], ['🌬️⬆️', '<b>かぜに まけない</b>', 'よこかぜと、ひかる はしらの <b>うえに ふく かぜ</b>。はしらに はいったら ▼'], ['🌟⭕', '<b>わっかを くぐる</b>', 'まんなかを とおると パーフェクト。やねに おりたら ' + MINI('はいる')]] },
+    steps: [['🧝🎁👆', '<b>うけとる</b>', 'こびとが もって いる プレゼントを タップ（4こ）'], [ARW('◀') + ' ' + ARW('▶') + ' ' + ARW('▲') + ' ' + ARW('▼'), '<b>ソリを うごかす</b>', '◀▶で よこ、▲▼で たかさ。ひかる ボタンが ヒント'], ['🌟⭕', '<b>わっかを くぐる</b>', 'サンタさんが わっかの なかを とおれば やねに おりるよ'], ['🚶🎁', MINI('はいる'), 'サンタさんが えんとつまで あるいて はいる']] },
+  3: { title: 'レベル3　ちょいむず', lead: '<b>かぜ</b>が ふく よぞらを 4けん。わっかは ちいさく、おうちごとに たかさが ちがうよ。ゆきの ながれと、みぎうえの かぜの マークを みてね。',
+    steps: [['🧝🎁👆', '<b>うけとる</b>', 'うごいて いる こびとの プレゼントを タップ（4こ）'], [ARW('◀') + ' ' + ARW('▶') + ' ' + ARW('▲') + ' ' + ARW('▼'), '<b>ソリを うごかす</b>', '◀▶で よこ、▲▼で たかさ'], ['🌬️', '<b>かぜに まけない</b>', 'おうちと おうちの あいだで、みぎ・ひだり・した・うしろ、どれかから ふくよ（ふかない ときも）。しゅっぱつの まえに おしらせするよ'], ['🌟⭕', '<b>わっかを くぐる</b>', 'まんなかを とおると パーフェクト。やねに おりたら ' + MINI('はいる')]] },
 };
 function showHelp(open) {
   if (!open) {
@@ -1025,16 +1025,19 @@ function startFly() {
   toast('🎅 しゅっぱつ！', 'good', 1.4); SND.bells();
 }
 function nextHouse(first) {
-  const H = S.houses[S.hi]; S.windBase = H.wind;
+  const H = S.houses[S.hi]; S.windBase = H.wind; S.hold = 0; S.wy = S.wz = 0;
   const L = CFG.levels[S.level];
   showMove(!L.auto); setAct(L.auto || L.hard ? null : 'land', false); if (L.hard) showUpDown(true);
   setStatus(L.auto ? 'つぎの おうちへ とんで いくよ' : L.hard ? '▲▼ で たかさを あわせて、ほしの わっかを くぐろう' : 'やねの きいろい わっかに あわせよう');
   updateInfo(); setWindUI();
+  if (L.wind[1] > 0) { const wk = WIND_KINDS[H.wk]; S.hold = 2.6; later(.1, () => toast(wk.msg, wk.k === 'none' ? 'good' : '', 2.4)); }   // 「しゅっぱつ！」の あとに かぜを しらせる
 }
 function stepFly(dt) {
   const L = CFG.levels[S.level], H = S.houses[S.hi], p = sledG.position;
   const dz = p.z - H.z;
   S.wind = S.windBase * (.9 + .12 * Math.sin(S.elapsed * 1.3) + .06 * Math.sin(S.elapsed * 3.1));
+  S.wy = H.lift || 0; S.wz = H.tail || 0;
+  if (S.hold > 0) { S.hold -= dt; S.wind = 0; S.wy = S.wz = 0; sledG.position.y = L.hard ? S.sy : CFG.flyY + Math.sin(S.elapsed * 2) * .15; return true; }   // かぜを しらせる あいだ、すこし まつ
   if (L.auto) {
     const target = Math.min(L.fast, Math.max(0, dz - CFG.autoHover) * 1.2);
     S.v = target; p.z -= S.v * dt;
@@ -1044,7 +1047,7 @@ function stepFly(dt) {
     if (ready) setStatus('「おりる」を おそう');
   } else {
     const tv = (dz < CFG.slowZone && dz > CFG.passDz) ? L.slow : L.fast;
-    S.v += (tv - S.v) * Math.min(1, dt * 2.2); p.z -= S.v * dt;
+    S.v += (tv - S.v) * Math.min(1, dt * 2.2); p.z -= (S.v + (dz > CFG.passDz ? S.wz : 0)) * dt;
     const inp = (S.inp.r ? 1 : 0) - (S.inp.l ? 1 : 0);
     S.push *= Math.exp(-2.5 * dt);
     S.vx = inp * CFG.steer + S.wind + S.push; p.x = clamp(p.x + S.vx * dt, -CFG.xMax, CFG.xMax);
@@ -1052,9 +1055,7 @@ function stepFly(dt) {
     const dx = H.land.x - p.x, inWin = dz <= CFG.landWin[1] && dz >= CFG.landWin[0], aligned = Math.abs(dx) < L.tol;
     if (L.hard) {
       const hd = S.hd, up = (S.inp.u ? 1 : 0) - (S.inp.d ? 1 : 0);
-      const lift = upLift();
-      if (lift && !S.liftOn) { toast('⬆️ うえに ふく かぜ！ ▼で まけないで', '', 1.2); SND.wind(.6); }
-      S.liftOn = lift > 0;
+      const lift = S.wy;
       S.sy = clamp(S.sy + (up * hd.climb + lift) * dt, hd.yMin, hd.yMax);
       const dy = H.gy - (S.sy + hd.bodyY), ok = Math.hypot(dx, dy) < hd.passR;   // ソリの そこではなく サンタさんの からだの たかさで はんてい
       H.hoop.material.color.set(ok && dz < CFG.slowZone ? '#4be37a' : '#ffd84a');
@@ -1077,26 +1078,19 @@ function stepFly(dt) {
   sledG.rotation.z = lerp(sledG.rotation.z, -S.vx * .05, Math.min(1, dt * 4));
   sledG.position.y = L.hard ? S.sy : CFG.flyY + Math.sin(S.elapsed * 2) * .15;
   SND.wind(Math.abs(S.wind) * .04);
-}// うえに ふく かぜ（じょうしょうきりゅう）：うすい ひかる はしらと、うえへ のぼる つぶ
-const upColMat = new THREE.MeshBasicMaterial({ color: '#9fe0ff', transparent: true, opacity: .13, depthWrite: false, side: THREE.DoubleSide });
-const upPtMat = new THREE.PointsMaterial({ color: '#e8fbff', size: .3, map: dotTex, transparent: true, opacity: .9, depthWrite: false });
-function addUpdraft(x, z) {
-  const hd = S.hd, g = at(new THREE.Group(), x, 0, z), H = 26;
-  g.add(at(mesh(new THREE.CylinderGeometry(hd.upR, hd.upR, H, 24, 1, true), upColMat), 0, H / 2, 0));
-  const n = 70, pos = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * hd.upR; pos[i * 3] = Math.cos(a) * r; pos[i * 3 + 1] = Math.random() * H; pos[i * 3 + 2] = Math.sin(a) * r; }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.add(new THREE.Points(geo, upPtMat)); ROUTE.add(g);
-  S.ups.push({ g, x, z, geo, H });
-}
-function stepUps(dt) {
-  for (const U of S.ups || []) { const a = U.geo.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) + 7 * dt; if (y > U.H) y -= U.H; a.setY(i, y); } a.needsUpdate = true; }
-}
-// いま ソリが うけている うえ むきの かぜ（m/秒）
-function upLift() {
-  const p = sledG.position; let v = 0;
-  for (const U of S.ups || []) { const d = Math.hypot(p.x - U.x, p.z - U.z); if (d < S.hd.upR) v = Math.max(v, S.hd.lift * (1 - (d / S.hd.upR) ** 2 * .4)); }
-  return v;
+}// かぜの しゅるい：みぎから／ひだりから／したから／うしろから／むふう
+const WIND_KINDS = {
+  right: { tx: 'みぎから', ar: '⬅️', msg: '🌬️ みぎから かぜが ふくよ！ ひだりに おされる' },
+  left:  { tx: 'ひだりから', ar: '➡️', msg: '🌬️ ひだりから かぜが ふくよ！ みぎに おされる' },
+  up:    { tx: 'したから', ar: '⬆️', msg: '🌬️ したから かぜが ふくよ！ ソリが うきあがる ▼で まけないで' },
+  tail:  { tx: 'うしろから', ar: '⏩', msg: '🌬️ うしろから かぜが ふくよ！ いつもより はやく すすむ' },
+  none:  { tx: 'かぜなし', ar: '😌', msg: '😌 かぜは ふいて いないよ' },
+};
+// いえと いえの あいだごとに ランダムに きめる（つづけて おなじには しない）
+function pickWinds(n, mag) {
+  const ks = Object.keys(WIND_KINDS), out = []; let prev = '';
+  for (let i = 0; i < n; i++) { let k; do k = ks[(Math.random() * ks.length) | 0]; while (k === prev); prev = k; out.push(k); }
+  return out.map(k => ({ k, lat: k === 'right' ? -(mag[0] + Math.random() * (mag[1] - mag[0])) : k === 'left' ? (mag[0] + Math.random() * (mag[1] - mag[0])) : 0, lift: k === 'up' ? S.hd.lift : 0, tail: k === 'tail' ? S.hd.tail : 0 }));
 }
 
 function stepHard(dt) {
@@ -1116,7 +1110,7 @@ function stepHard(dt) {
     B.o.rotation.y = S.elapsed * 3;
     let dx = p.x - B.o.position.x, dz = p.z - B.o.position.z, dy = p.y + hd.bodyY - B.o.position.y;
     const d = Math.hypot(dx, dy, dz);
-    if (d < hd.magR && d > .01) { const k = Math.min(1, 9 * dt / d); B.o.position.x += dx * k; B.o.position.y += dy * k; B.o.position.z += dz * k; dx *= 1 - k; dy *= 1 - k; dz *= 1 - k; }   // ちかくに くると すいよせられる
+    if (d < hd.magR && d > .01) { const k = Math.min(1, hd.magV * dt / d); B.o.position.x += dx * k; B.o.position.y += dy * k; B.o.position.z += dz * k; dx *= 1 - k; dy *= 1 - k; dz *= 1 - k; }   // ちかくに くると すいよせられる
     if (dx * dx + dz * dz + dy * dy < hd.starR * hd.starR) { B.got = true; B.o.visible = false; S.starsGot++; SND.sparkle(); sparkle(B.o.position.clone(), 10); updateInfo(); }
   }
 }
@@ -1135,13 +1129,12 @@ function pressAct() {
   if (!S.act.ready) {
     SND.click();
     if (k === 'land') toast(CFG.levels[S.level].auto ? 'もうすこし まってね' : 'あおい まるを きいろい わっかに あわせてね', '', 1.6);
-    if (k === 'enter') toast('えんとつの そばまで あるいてね', '', 1.6);
     return false;
   }
   SND.click();
   if (k === 'land') doLand();
   else if (k === 'chim') { setAct(null); S.autoWalk = true; }
-  else if (k === 'enter') doEnter();
+  else if (k === 'enter') { setAct(null); S.autoWalk = true; S.enterAfter = true; setStatus('サンタさんが えんとつへ あるいて いくよ'); }
   return true;
 }
 function doLand() {
@@ -1165,8 +1158,8 @@ function doLand() {
     later(.3, () => tween(.6, k => { santa.position.lerpVectors(s0, s1, k); santa.position.y += Math.sin(k * Math.PI) * .7; santa.rotation.y = lerp(r0, r1, k); }, () => {
       S.mode = 'roof'; S.santaX = s1.x; S.autoWalk = false;
       const L = CFG.levels[S.level];
-      // どの レベルも サンタさんは じどうで えんとつの よこまで あるく
-      S.autoWalk = true; showMove(false); setAct(null); setStatus('サンタさんが えんとつへ あるいて いくよ');
+      // どの レベルも「はいる」を おすと サンタさんが えんとつまで あるいて そのまま はいる
+      S.autoWalk = false; S.enterAfter = false; showMove(false); setAct('enter', true); setStatus('「はいる」を おそう');
     }));
   });
 }
@@ -1174,8 +1167,8 @@ function stepRoof(dt) {
   const H = S.houses[S.hi], L = CFG.levels[S.level];
   let mv = 0;
   const stopX = H.chim.x + H.side * CFG.chimStop;
-  if (S.autoWalk) { const d = stopX - S.santaX; mv = Math.sign(d) * Math.min(Math.abs(d), CFG.walk * dt); if (Math.abs(d) < .02) { S.autoWalk = false; S.santaX = stopX; } }
-  S.wind = S.windBase * .6;
+  if (S.autoWalk) { const d = stopX - S.santaX; mv = Math.sign(d) * Math.min(Math.abs(d), CFG.walk * dt); if (Math.abs(d) < .02) { S.autoWalk = false; S.santaX = stopX; if (S.enterAfter) { S.enterAfter = false; later(.15, doEnter); } } }
+  S.wind = S.windBase * .6; S.wy = S.wz = 0;
   const a0 = stopX, a1 = H.land.x - H.side * 1.7;
   S.santaX = clamp(S.santaX + mv, Math.min(a0, a1), Math.max(a0, a1));
   const walking = Math.abs(mv) > 1e-5;
@@ -1183,7 +1176,6 @@ function stepRoof(dt) {
   if (walking) { santa.rotation.y = Math.sign(mv) * Math.PI / 2; S.stepT = (S.stepT || 0) - dt; if (S.stepT <= 0) { S.stepT = .3; SND.step(); } }
   animSanta(santa, walking, S.elapsed);
   const near = Math.abs(S.santaX - stopX) < .5;
-  if (!S.autoWalk && near && S.act.kind !== 'enter') { setAct('enter', true); setStatus('「はいる」を おそう'); }
 }
 function doEnter() {
   const H = S.houses[S.hi]; S.mode = 'enter'; setAct(null); showMove(false); animSanta(santa, false, 0);
@@ -1403,7 +1395,7 @@ function step(dt) {
   if (S.phase !== 'play' || S.paused) return;
   S.elapsed += dt; if (S.running) S.playT += dt;
   stepTimers(dt); stepTweens(dt); stepFx(dt);
-  if (S.running && CFG.levels[S.level].hard && !S.timeUp && ['fly', 'miss', 'landing', 'roof', 'takeoff'].includes(S.mode)) {
+  if (S.running && CFG.levels[S.level].hard && !S.timeUp && !(S.hold > 0) && ['fly', 'miss', 'landing', 'roof', 'takeoff'].includes(S.mode)) {
     S.timeLeft -= dt; setSky(S.hd.skyMax * clamp(1 - S.timeLeft / S.hd.time, 0, 1));
     S.infoT = (S.infoT || 0) - dt; if (S.infoT <= 0) { S.infoT = .25; updateInfo(); }
     if (S.timeLeft <= 0 && (S.mode === 'fly' || S.mode === 'roof')) timeUp();
@@ -1423,7 +1415,6 @@ function step(dt) {
   if (ROOM.userData.fire) { const f = ROOM.userData.fire, fk = Math.max(.001, S.fireK ?? 1); f.scale.set(fk, fk * (1 + Math.sin(S.elapsed * 13) * .15), fk); ROOM.userData.fireL.intensity = 8 + fk * (17 + Math.sin(S.elapsed * 17) * 4); }
   { const p = roomSanta.position, k = clamp(1 - p.y / 1.5, 0, 1); roomShadow.visible = roomSanta.visible && k > 0; roomShadow.position.set(p.x, .03, p.z); roomShadow.scale.setScalar(1.1 * (.5 + .5 * k)); }   // へやの サンタさんの かげ（たかいと ちいさく）
   if (snow.visible) stepSnow(dt);
-  stepUps(dt);
   setWindUI();
   stepCam(dt);
   S.fadeK += clamp(S.fadeT - S.fadeK, -(S.fadeSp || 2) * dt, (S.fadeSp || 2) * dt); $('fade').style.opacity = S.fadeK.toFixed(3);
